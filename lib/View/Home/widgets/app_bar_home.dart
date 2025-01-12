@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../Core/theme/app_colors.dart';
+import '../../../Core/theme/app_text_styles.dart';
+import '../../../Core/utils/constants/images.dart';
+import '../../auth/presentation/login/cubit/login_cubit.dart';
+
+class CustomAppBarHome extends StatelessWidget implements PreferredSizeWidget {
+  const CustomAppBarHome({Key? key}) : super(key: key);
+
+  @override
+  Size get preferredSize => const Size.fromHeight(60.0);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.secondary,
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () {},
+            child: Row(
+              children: [
+                Image.asset(
+                  Assets.imagesMessages,
+                  width: 20.h,
+                  height: 20.w,
+                  color: AppColors.white,
+                ),
+                SizedBox(
+                  width: 4.w,
+                ),
+                Text(
+                  'AI Chat',
+                  style: AppTextStyles.bodyLarge()
+                      .copyWith(color: AppColors.white),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: () {},
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.pin_drop_outlined,
+                  color: AppColors.white,
+                ),
+                const SizedBox(
+                  width: 2,
+                ),
+                Text(
+                  'Egypt',
+                  style: AppTextStyles.bodyLarge()
+                      .copyWith(color: AppColors.white),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: AppColors.white,
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+              onTap: () {},
+              child: IconButton(
+                onPressed: () async {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+
+                  await context.read<LoginCubit>().logout();
+
+                  context.go('/login');
+                },
+                icon: const Icon(
+                  Icons.logout,
+                  color: AppColors.white,
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}

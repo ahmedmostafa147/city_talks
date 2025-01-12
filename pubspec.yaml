@@ -1,0 +1,117 @@
+name: city_talks
+description: "A new Flutter project."
+
+publish_to: 'none' 
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  # UI and Design Libraries
+  flutter_screenutil: ^5.9.0 # مكتبة لضبط الأبعاد بناءً على حجم الشاشة
+  cached_network_image: ^3.4.1 # لتحميل وعرض الصور من الإنترنت بكفاءة
+  awesome_snackbar_content: ^0.1.4 # لعرض رسائل تنبيه جميلة
+  flutter_svg: ^2.0.17 # لعرض الصور بصيغة SVG
+  loading_animation_widget: ^1.3.0 # لعرض مؤشر التحميل بشكل جميل
+  
+  # State Management
+  flutter_bloc: ^8.1.3 # مكتبة إدارة الحالة باستخدام Bloc
+  bloc: ^8.1.2 # مكتبة BloC الأساسية
+  equatable: ^2.0.5 # لتسهيل مقارنة الكائنات في BloC
+
+  # Navigation
+  go_router: ^14.6.2 # مكتبة للتنقل بين الشاشات مع دعم مسارات مرنة
+  persistent_bottom_nav_bar: ^6.2.1 # لإنشاء شريط تنقل سفلي ثابت
+  
+  # Localization
+  easy_localization: ^3.0.7 # لتسهيل الترجمة وإدارة اللغات المتعددة
+  flutter_localizations:
+    sdk: flutter
+
+  # Storage
+  shared_preferences: ^2.3.4 # لتخزين البيانات المحلية في SharedPreferences
+
+  # Network and Internet
+  internet_connection_checker_plus: ^2.6.0 # للتحقق من حالة الاتصال بالإنترنت
+
+  # Location and Maps
+  geocoding: ^3.0.0 # لتحويل الإحداثيات الجغرافية إلى عناوين
+  geolocator: ^13.0.2 # للحصول على الموقع الجغرافي للجهاز
+
+  # Media
+  image_picker: ^1.1.2 # لاختيار الصور والفيديو من الجهاز
+  
+  # AI and Session Management
+  google_generative_ai: ^0.4.3 # مكتبة للتفاعل مع الذكاء الاصطناعي من جوجل
+
+  # Utils
+  dartz: ^0.10.1 # مكتبة توفر دوال معادلات في دارت
+
+  # Dependency Injection
+  get_it: ^8.0.3 # لتسجيل الكائنات وحلول الـ Dependency Injection
+  
+
+  #firebase
+  firebase_auth: ^5.3.4
+  firebase_core: ^3.9.0
+  firebase_messaging: ^15.1.6
+  cloud_firestore: ^5.6.0
+  firebase_remote_config: ^5.2.0
+  firebase_storage: ^12.3.7
+  sign_in_with_apple: ^6.1.4
+  flutter_facebook_auth: ^7.1.1
+  google_sign_in: ^6.2.2
+ 
+  modal_progress_hud_nsn: ^0.5.1 # لعرض مؤشر التحميل على الشاشة
+  file_picker: ^8.1.7
+  permission_handler: ^11.3.1
+  emoji_picker_flutter: ^4.2.0
+  
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.2 # لإنشاء أيقونة التطبيق تلقائيًا
+  flutter_test:
+    sdk: flutter # لاختبار التطبيقات
+  flutter_lints: ^5.0.0 # لتطبيق القواعد اللينية على الكود
+  
+
+flutter_assets:
+  assets_path: assets/images/
+  output_path: lib/Core/utils/constants
+  filename: images.dart
+  field_prefix: null
+  
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/fonts/
+    - assets/translations/
+  fonts:
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik/Rubik-Bold.ttf
+        - asset: assets/fonts/Rubik/Rubik-Regular.ttf
+    - family: Play
+      fonts:
+        - asset: assets/fonts/Play/PlaypenSans-Bold.ttf
+        - asset: assets/fonts/Play/PlaypenSans-Regular.ttf
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo/Cairo-Bold.ttf
+        - asset: assets/fonts/Cairo/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo/Cairo-Medium.ttf
+    - family: Mano
+      fonts:
+        - asset: assets/fonts/Mano/manolomono.otf
+    - family: Blaka
+      fonts:
+        - asset: assets/fonts/Blaka/Blaka-Regular.ttf   
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/logo.png"
+  min_sdk_android: 23 
