@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../Core/theme/app_text_styles.dart';
 
 class MayLikedListView extends StatelessWidget {
-  const MayLikedListView({Key? key}) : super(key: key);
+  const MayLikedListView({super.key});
 
   @override
   Widget build(BuildContext context) {

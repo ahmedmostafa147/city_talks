@@ -30,6 +30,7 @@ class CustomMaterialButton extends StatelessWidget {
           ),
         ),
       ),
+      onPressed: onPressed,
       child: ListTile(
         visualDensity: VisualDensity(vertical: VisualDensity.minimumDensity),
         leading: Icon(
@@ -43,7 +44,6 @@ class CustomMaterialButton extends StatelessWidget {
                 letterSpacing: 1.5,
                 fontFamily: AppTextStyles.play)),
       ),
-      onPressed: onPressed,
     );
   }
 }

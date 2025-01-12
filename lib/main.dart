@@ -1,4 +1,4 @@
-import 'package:city_talks/city_talks.dart';
+import 'city_talks.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

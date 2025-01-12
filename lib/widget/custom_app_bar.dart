@@ -8,12 +8,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
 
   const CustomAppBar({
-    Key? key,
+    super.key,
     required this.title,
     this.showBackButton = true,
     this.backgroundColor,
     this.actions,
-  }) : super(key: key);
+  });
 
   @override
   Size get preferredSize => Size.fromHeight(50.h);

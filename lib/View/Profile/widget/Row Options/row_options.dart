@@ -6,12 +6,12 @@ class RowOptions extends StatelessWidget {
   final String text;
   final ImageIcon IconName;
   final Function() onTap;
-  RowOptions({
-    Key? key,
+  const RowOptions({
+    super.key,
     required this.text,
     required this.IconName,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

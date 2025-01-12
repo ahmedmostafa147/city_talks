@@ -20,8 +20,8 @@ class CustomTextFormField extends StatefulWidget {
   final InputBorder? border;
   final Color? fillColor;
 
-  CustomTextFormField({
-    Key? key,
+  const CustomTextFormField({
+    super.key,
     required this.hintText,
     this.labelText,
     this.validator,
@@ -38,8 +38,7 @@ class CustomTextFormField extends StatefulWidget {
     this.border,
     this.fillColor,
   })  : assert(!isPassword || maxLines == null || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        super(key: key);
+            'Obscured fields cannot be multiline.');
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();

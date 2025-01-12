@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../auth/domain/entites/auth_user_entites.dart';
+
 import '../../../../core/utils/functions.dart';
+import '../../../auth/domain/entites/auth_user_entites.dart';
 import '../../data/model/message_model.dart';
 
 class ChatTile extends StatelessWidget {

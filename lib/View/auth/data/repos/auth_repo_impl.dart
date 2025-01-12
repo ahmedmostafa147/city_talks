@@ -8,7 +8,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/backend/endpoints.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
-import '../../../../core/services/database_service.dart';
 import '../../../../core/services/firebase_auth_service.dart';
 import '../../domain/entites/auth_user_entites.dart';
 import '../../domain/repo/auth_repo.dart';
@@ -16,10 +15,10 @@ import '../model/auth_user_model.dart';
 
 class AuthRepoImpl extends AuthRepo {
   final FirebaseAuthService firebaseAuthService;
-  final DatabaseService databaseService;
 
-  AuthRepoImpl(
-      {required this.firebaseAuthService, required this.databaseService});
+  AuthRepoImpl({
+    required this.firebaseAuthService,
+  });
 
   @override
   Future<Either<Failure, AuthUserEntites>> registerWithEmailAndPassword(

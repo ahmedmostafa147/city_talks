@@ -7,7 +7,7 @@ import '../cubit/register_cubit.dart';
 import '../widgets/reqister_bloc_consumer_body.dart';
 
 class RegisterView extends StatelessWidget {
-  RegisterView({Key? key}) : super(key: key);
+  const RegisterView({super.key});
 
   @override
   Widget build(BuildContext context) {

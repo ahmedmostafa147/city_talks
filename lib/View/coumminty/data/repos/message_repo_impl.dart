@@ -1,88 +1,21 @@
 import 'dart:developer';
 
+import '../model/message_model.dart';
+import '../../../../core/services/database_service/message_service.dart';
 import 'package:dartz/dartz.dart';
 
+
 import '../../../../core/backend/endpoints.dart';
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
-import '../../../../core/services/database_service.dart';
-import '../../../auth/data/model/auth_user_model.dart';
-import '../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../../core/services/database_service/chat_service.dart';
 import '../../domain/entities/message_entity.dart';
 import '../../domain/repo/comunity_repo.dart';
-import '../model/message_model.dart';
 
-class ComunityRepoImpl extends CommunityRepository {
-  final DatabaseService _databaseService;
+class MessageRepoImpl extends MeesageRepository {
+  final MessageService _messageService;
+  final ChatService _chatService;
 
-  ComunityRepoImpl(this._databaseService);
-
-  @override
-  String getChatRoomId(String currentUserId, String receiverId) {
-    if (currentUserId.hashCode > receiverId.hashCode) {
-      return "${currentUserId}_$receiverId";
-    } else {
-      return "${receiverId}_$currentUserId";
-    }
-  }
-
-  @override
-  Future<Either<Failure, AuthUserEntites>> loadUser({
-    required String uid,
-  }) async {
-    try {
-      final user = await _databaseService.loadUser(
-        path: EndPoints.users,
-        uid: uid,
-      );
-
-      return right(user);
-    } on CustomException catch (e) {
-      log("Error in loadUser: $e");
-      return left(ServerFailure("An error occurred while loading user."));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<AuthUserEntites>>> loadUsersWithoutChat({
-    required String currentUserId,
-  }) async {
-    try {
-      final result = await _databaseService.loadUsersWithoutChat(
-        path: EndPoints.users,
-        currentUserId: currentUserId,
-      );
-
-      return right(result);
-    } catch (e, stackTrace) {
-      log("Error in loadUsersWithoutChat: $e", stackTrace: stackTrace);
-      return left(ServerFailure("Failed to load users without chat: $e"));
-    }
-  }
-
-  @override
-  Stream<Either<Failure, List<AuthUserEntites>>> streamChatUsers({
-    required String uid,
-  }) async* {
-    try {
-      final usersStream = _databaseService.streamChatUsers(
-        uid: uid,
-        chatPath: EndPoints.chats,
-        userPath: EndPoints.users,
-      );
-
-      yield* usersStream.map(
-        (users) => Right(users),
-      );
-    } catch (e, stackTrace) {
-      log("Error in streamChatUsers: $e", stackTrace: stackTrace);
-
-      yield Left(
-        ServerFailure("Error in streaming chat users. Details: $e"),
-      );
-    }
-  }
-
+  MessageRepoImpl(this._messageService, this._chatService);
   @override
   Future<Either<Failure, void>> sendMessage({
     required String chatId,
@@ -91,12 +24,12 @@ class ComunityRepoImpl extends CommunityRepository {
     required String userId2,
   }) async {
     try {
-      await _databaseService.createChatIfNotExists(
+      await _chatService.createChatIfNotExists(
         chatId: chatId,
         chatPath: EndPoints.chats,
         participants: [currentUserId, userId2],
       );
-      await _databaseService.sendMessage(
+      await _messageService.sendMessage(
         chatId: chatId,
         message: message,
         chatPath: EndPoints.chats,
@@ -116,7 +49,7 @@ class ComunityRepoImpl extends CommunityRepository {
     required String chatId,
   }) async* {
     try {
-      final messagesStream = _databaseService.streamMessages(
+      final messagesStream = _messageService.streamMessages(
         chatId: chatId,
         chatPath: EndPoints.chats,
         messagePath: EndPoints.messages,
@@ -132,6 +65,15 @@ class ComunityRepoImpl extends CommunityRepository {
   }
 
   @override
+  String getChatRoomId(String currentUserId, String receiverId) {
+    if (currentUserId.hashCode > receiverId.hashCode) {
+      return "${currentUserId}_$receiverId";
+    } else {
+      return "${receiverId}_$currentUserId";
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> updateLastMessage({
     required String currentUserId,
     required String receiverId,
@@ -139,7 +81,7 @@ class ComunityRepoImpl extends CommunityRepository {
     required DateTime timestamp,
   }) async {
     try {
-      await _databaseService.updateLastMessage(
+      await _messageService.updateLastMessage(
         chatId: getChatRoomId(currentUserId, receiverId),
         currentUserId: currentUserId,
         receiverId: receiverId,
@@ -160,7 +102,7 @@ class ComunityRepoImpl extends CommunityRepository {
   Future<Map<String, dynamic>?> getLastMessage({
     required String chatId,
   }) async {
-    return await _databaseService.getLastMessage(
+    return await _messageService.getLastMessage(
       chatId: chatId,
       chatPath: EndPoints.chats,
     );
@@ -171,7 +113,7 @@ class ComunityRepoImpl extends CommunityRepository {
     required String chatId,
   }) async {
     try {
-      final messages = await _databaseService.getInitialMessages(
+      final messages = await _messageService.getInitialMessages(
         chatId: chatId,
         chatPath: EndPoints.chats,
         messagePath: EndPoints.messages,
@@ -188,7 +130,7 @@ class ComunityRepoImpl extends CommunityRepository {
     required String userId,
     bool increment = true,
   }) async {
-    await _databaseService.updateUnreadMessagesCount(
+    await _messageService.updateUnreadMessagesCount(
       chatId: chatId,
       userId: userId,
       chatPath: EndPoints.chats,
@@ -201,7 +143,7 @@ class ComunityRepoImpl extends CommunityRepository {
     required String chatId,
     required String userId,
   }) async {
-    await _databaseService.resetUnreadMessagesCount(
+    await _messageService.resetUnreadMessagesCount(
       chatId: chatId,
       userId: userId,
       chatPath: EndPoints.chats,
@@ -213,21 +155,10 @@ class ComunityRepoImpl extends CommunityRepository {
     required String chatId,
     required String uid,
   }) async {
-    return await _databaseService.getUnreadMessagesCount(
+    return await _messageService.getUnreadMessagesCount(
       chatId: chatId,
       uid: uid,
       chatPath: EndPoints.chats,
     );
-  }
-
-  @override
-  Future<List<AuthUserEntites>> getCachedChatUsers(String uid) async {
-    try {
-      final snapshot = await _databaseService.getCachedChatUsers(uid);
-      return snapshot.map((doc) => AuthUserModel.fromJson(doc.data())).toList();
-    } catch (e) {
-      log("Error loading cached chat users: $e");
-      return [];
-    }
   }
 }

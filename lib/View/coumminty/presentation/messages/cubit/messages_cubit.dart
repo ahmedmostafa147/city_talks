@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:developer';
 
+import '../../../data/repos/message_repo_impl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../domain/repo/comunity_repo.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
 
 import '../../../data/model/message_model.dart';
@@ -12,20 +11,20 @@ import '../../../domain/entities/message_entity.dart';
 part 'messages_state.dart';
 
 class MessagesCubit extends Cubit<MessagesState> {
-  final CommunityRepository communityRepository;
+  final MessageRepoImpl messageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String chatRoomId;
   late final String currentUserId;
   StreamSubscription? _messagesSubscription;
-  List<MessageEntity> _pendingMessages = [];
+  final List<MessageEntity> _pendingMessages = [];
   final ScrollController scrollController = ScrollController();
   MessagesCubit({
-    required this.communityRepository,
+    required this.messageRepository,
     required String receiverId,
     required this.firebaseAuthService,
   }) : super(MessagesInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
-    chatRoomId = communityRepository.getChatRoomId(currentUserId, receiverId);
+    chatRoomId = messageRepository.getChatRoomId(currentUserId, receiverId);
     _loadInitialMessages();
     _subscribeToMessages();
   }
@@ -34,7 +33,7 @@ class MessagesCubit extends Cubit<MessagesState> {
     emit(MessagesLoading());
     try {
       final messages =
-          await communityRepository.getInitialMessages(chatId: chatRoomId);
+          await messageRepository.getInitialMessages(chatId: chatRoomId);
       emit(MessagesLoaded(messages));
     } catch (e) {
       emit(MessagesError("Failed to load initial messages: $e"));
@@ -47,7 +46,7 @@ class MessagesCubit extends Cubit<MessagesState> {
     emit(MessagesLoadingMore());
 
     try {
-      final moreMessages = await communityRepository.getInitialMessages(
+      final moreMessages = await messageRepository.getInitialMessages(
         chatId: chatRoomId,
       );
 
@@ -58,7 +57,7 @@ class MessagesCubit extends Cubit<MessagesState> {
   }
 
   Future<void> markMessagesAsRead() async {
-    await communityRepository.resetUnreadMessagesCount(
+    await messageRepository.resetUnreadMessagesCount(
       chatId: chatRoomId,
       userId: currentUserId,
     );
@@ -67,7 +66,7 @@ class MessagesCubit extends Cubit<MessagesState> {
   void _subscribeToMessages() {
     _messagesSubscription?.cancel();
     _messagesSubscription =
-        communityRepository.getMessages(chatId: chatRoomId).listen(
+        messageRepository.getMessages(chatId: chatRoomId).listen(
       (result) {
         if (!isClosed) {
           result.fold(
@@ -91,7 +90,7 @@ class MessagesCubit extends Cubit<MessagesState> {
 
     try {
       _messagesSubscription =
-          communityRepository.getMessages(chatId: chatRoomId).listen(
+          messageRepository.getMessages(chatId: chatRoomId).listen(
         (result) {
           if (!isClosed) {
             result.fold(
@@ -136,7 +135,7 @@ class MessagesCubit extends Cubit<MessagesState> {
     }
 
     try {
-      await communityRepository.sendMessage(
+      await messageRepository.sendMessage(
         chatId: chatRoomId,
         currentUserId: currentUserId,
         message: message,
@@ -151,14 +150,14 @@ class MessagesCubit extends Cubit<MessagesState> {
         return msg;
       }).toList();
 
-      await communityRepository.updateLastMessage(
+      await messageRepository.updateLastMessage(
         currentUserId: currentUserId,
         receiverId: receiverId,
         message: message.content,
         timestamp: now,
       );
 
-      await communityRepository.updateUnreadMessagesCount(
+      await messageRepository.updateUnreadMessagesCount(
         chatId: chatRoomId,
         userId: receiverId,
         increment: true,

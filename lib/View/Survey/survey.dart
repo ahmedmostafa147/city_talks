@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../widget/custom_material_button.dart';
 
 class Survey extends StatefulWidget {
+  const Survey({super.key});
+
   @override
   _SurveyState createState() => _SurveyState();
 }
@@ -101,7 +103,7 @@ class TourismTypeItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const TourismTypeItem({
+  const TourismTypeItem({super.key, 
     required this.type,
     required this.isSelected,
     required this.onTap,

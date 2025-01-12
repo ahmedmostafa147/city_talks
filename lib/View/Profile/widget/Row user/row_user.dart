@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class RowUser extends StatelessWidget {
+  const RowUser({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(

@@ -66,6 +66,14 @@ class Assets {
   /// assets/images/messages.png
   static const String imagesMessages = "assets/images/messages.png";
 
+  /// Assets for imagesNotification
+  /// assets/images/notification.svg
+  static const String imagesNotification = "assets/images/notification.svg";
+
+  /// Assets for imagesProfileImage
+  /// assets/images/profile_image.png
+  static const String imagesProfileImage = "assets/images/profile_image.png";
+
   /// Assets for imagesRestaurant
   /// assets/images/restaurant.png
   static const String imagesRestaurant = "assets/images/restaurant.png";

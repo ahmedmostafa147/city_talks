@@ -6,7 +6,7 @@ class ContainerRecentSearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 50.h,
       width: double.infinity,
       child: ListView(
@@ -25,7 +25,7 @@ class ContainerRecentSearch extends StatelessWidget {
 class RecentSearchItem extends StatelessWidget {
   final String text;
 
-  const RecentSearchItem({required this.text});
+  const RecentSearchItem({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {

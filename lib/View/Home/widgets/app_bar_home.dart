@@ -9,7 +9,7 @@ import '../../../Core/utils/constants/images.dart';
 import '../../auth/presentation/login/cubit/login_cubit.dart';
 
 class CustomAppBarHome extends StatelessWidget implements PreferredSizeWidget {
-  const CustomAppBarHome({Key? key}) : super(key: key);
+  const CustomAppBarHome({super.key});
 
   @override
   Size get preferredSize => const Size.fromHeight(60.0);

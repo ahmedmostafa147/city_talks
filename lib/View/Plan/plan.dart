@@ -93,7 +93,7 @@ class TourismTypeItem extends StatelessWidget {
   final VoidCallback onTap; // إجراء عند النقر
   final Image image; // صورة النشاط
 
-  const TourismTypeItem({
+  const TourismTypeItem({super.key, 
     required this.type,
     required this.isSelected,
     required this.onTap,

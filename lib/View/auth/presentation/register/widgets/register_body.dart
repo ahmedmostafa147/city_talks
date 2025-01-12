@@ -5,18 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-
 import '../../../../../widget/failure_snack_bar.dart';
-import '../../auth_widgets/custom_button_auth.dart';
-import '../../auth_widgets/custom_logo_auth.dart';
-import '../../auth_widgets/text_form_field.dart';
 import '../../login/widgets/regeister_prompt.dart';
+import '../../widgets/custom_button_auth.dart';
+import '../../widgets/custom_logo_auth.dart';
+import '../../widgets/text_form_field.dart';
 import '../cubit/register_cubit.dart';
 import 'image_picker.dart';
 import 'terms_and_conditions_widget.dart';
 
 class RegisterViewBody extends StatefulWidget {
-  RegisterViewBody({super.key});
+  const RegisterViewBody({super.key});
 
   @override
   State<RegisterViewBody> createState() => _RegisterViewBodyState();

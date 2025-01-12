@@ -1,44 +1,36 @@
 import 'dart:async';
 import 'dart:developer';
 
+import '../../../data/repos/chat_repo_impl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
-import '../../../domain/repo/comunity_repo.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
 import 'package:meta/meta.dart';
+
+import '../../../data/repos/message_repo_impl.dart';
 part 'chats_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  final CommunityRepository communityRepository;
+  final ChatRepoImpl chatRepository;
+  final MessageRepoImpl messageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
   List<AuthUserEntites> cachedChatUsers = [];
   ChatCubit(
-    this.communityRepository,
+    this.messageRepository,
+    this.chatRepository,
     this.firebaseAuthService,
   ) : super(ChatInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
-    _loadCachedData();
+
     _subscribeToChatUsers();
-  }
-  void _loadCachedData() async {
-    try {
-      final cachedUsers =
-          await communityRepository.getCachedChatUsers(currentUserId);
-      if (cachedUsers.isNotEmpty) {
-        cachedChatUsers = cachedUsers;
-        emit(ChatUsersLoaded(cachedUsers));
-      }
-    } catch (e) {
-      log("Error loading cached data: $e");
-    }
   }
 
   void _subscribeToChatUsers() {
     _usersStreamSubscription?.cancel();
     _usersStreamSubscription =
-        communityRepository.streamChatUsers(uid: currentUserId).listen(
+        chatRepository.streamChatUsers(uid: currentUserId).listen(
       (result) {
         if (!isClosed) {
           result.fold(
@@ -46,14 +38,14 @@ class ChatCubit extends Cubit<ChatState> {
             (users) async {
               final usersWithLastMessage = await Future.wait(
                 users.map((user) async {
-                  final chatId = communityRepository.getChatRoomId(
-                      currentUserId, user.uId);
+                  final chatId =
+                      messageRepository.getChatRoomId(currentUserId, user.uId);
 
                   final lastMessage =
-                      await communityRepository.getLastMessage(chatId: chatId);
+                      await messageRepository.getLastMessage(chatId: chatId);
 
                   final unreadCount =
-                      await communityRepository.getUnreadMessagesCount(
+                      await messageRepository.getUnreadMessagesCount(
                     chatId: chatId,
                     uid: currentUserId,
                   );
@@ -83,7 +75,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> loadUser() async {
     emit(UserLoading());
 
-    final user = await communityRepository.loadUser(uid: currentUserId);
+    final user = await chatRepository.loadUser(uid: currentUserId);
     user.fold(
       (failure) => emit(UserError(failure.message)),
       (user) => emit(UserLoaded(user)),
@@ -93,7 +85,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future loadUsersWithoutChat() async {
     emit(UsersLoading());
 
-    final users = await communityRepository.loadUsersWithoutChat(
+    final users = await chatRepository.loadUsersWithoutChat(
       currentUserId: currentUserId,
     );
     users.fold(
@@ -111,8 +103,7 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       final currentUserId = firebaseAuthService.getCurrentUser()!.uid;
 
-      final usersStream =
-          communityRepository.streamChatUsers(uid: currentUserId);
+      final usersStream = chatRepository.streamChatUsers(uid: currentUserId);
 
       await for (final usersEither in usersStream) {
         if (isClosed) return;
@@ -129,13 +120,13 @@ class ChatCubit extends Cubit<ChatState> {
             final usersWithLastMessage = await Future.wait(
               users.map((user) async {
                 final chatId =
-                    communityRepository.getChatRoomId(currentUserId, user.uId);
+                    messageRepository.getChatRoomId(currentUserId, user.uId);
 
                 final lastMessage =
-                    await communityRepository.getLastMessage(chatId: chatId);
+                    await messageRepository.getLastMessage(chatId: chatId);
 
                 final unreadCount =
-                    await communityRepository.getUnreadMessagesCount(
+                    await messageRepository.getUnreadMessagesCount(
                   chatId: chatId,
                   uid: currentUserId,
                 );

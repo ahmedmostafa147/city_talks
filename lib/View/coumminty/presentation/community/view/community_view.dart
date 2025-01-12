@@ -12,8 +12,8 @@ import '../../chat/view/chats_view.dart';
 
 class CommunityView extends StatefulWidget {
   const CommunityView({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<CommunityView> createState() => _CommunityViewState();
@@ -87,7 +87,7 @@ class _CommunityViewState extends State<CommunityView> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope.new(
+    return WillPopScope(
         onWillPop: () async {
           Navigator.pop(context);
           return true;

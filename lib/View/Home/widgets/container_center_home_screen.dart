@@ -1,13 +1,15 @@
+import '../../../core/utils/constants/images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../Core/theme/app_colors.dart';
 import '../../../Core/theme/app_text_styles.dart';
-import '../../../Core/utils/constants/images.dart';
 import '../../../widget/custom_material_button.dart';
 
 class CustomOptionsWidget extends StatelessWidget {
+  const CustomOptionsWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -20,6 +22,15 @@ class CustomOptionsWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
+            ListTile(
+              leading: Image.asset(Assets.imagesProfileImage),
+              title: Text(
+                'Welcome..',
+              ),
+              subtitle: Text(
+                ' How are you today?',
+              ),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -77,8 +88,7 @@ class CustomOption extends StatelessWidget {
   final VoidCallback onTap;
 
   const CustomOption(
-      {Key? key, required this.icon, required this.label, required this.onTap})
-      : super(key: key);
+      {super.key, required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

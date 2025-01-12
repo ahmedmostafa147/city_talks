@@ -8,7 +8,7 @@ class RegisterPrompt extends StatelessWidget {
   final VoidCallback? onPressed;
   final String textAnAccount;
   final String textloginOrRegister;
-  RegisterPrompt(
+  const RegisterPrompt(
       {super.key,
       required this.onPressed,
       required this.textAnAccount,

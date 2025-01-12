@@ -9,6 +9,8 @@ import '../../Core/utils/constants/images.dart';
 import '../../core/theme/app_text_styles.dart';
 
 class MyCustomSplashScreen extends StatefulWidget {
+  const MyCustomSplashScreen({super.key});
+
   @override
   _MyCustomSplashScreenState createState() => _MyCustomSplashScreenState();
 }
@@ -151,8 +153,8 @@ class PageTransition extends PageRouteBuilder {
               alignment: Alignment.bottomCenter,
               child: SizeTransition(
                 sizeFactor: curvedAnimation,
-                child: page,
                 axisAlignment: 0,
+                child: page,
               ),
             );
           },

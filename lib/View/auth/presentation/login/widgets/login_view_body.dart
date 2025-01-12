@@ -3,11 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-
 import '../../../../../widget/custom_material_button.dart';
-import '../../auth_widgets/custom_button_auth.dart';
-import '../../auth_widgets/custom_logo_auth.dart';
-import '../../auth_widgets/text_form_field.dart';
+import '../../widgets/custom_button_auth.dart';
+import '../../widgets/custom_logo_auth.dart';
+import '../../widgets/text_form_field.dart';
 import '../cubit/login_cubit.dart';
 import 'forget_password_text.dart';
 import 'or_divider.dart';

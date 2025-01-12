@@ -1,22 +1,20 @@
+import 'View/coumminty/data/repos/message_repo_impl.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'View/auth/presentation/login/cubit/login_cubit.dart';
 import 'View/coumminty/presentation/messages/cubit/messages_cubit.dart';
-import 'core/services/database_service.dart';
 
 import 'View/coumminty/presentation/chat/cubit/chats_cubit.dart';
 import 'core/services/firebase_auth_service.dart';
-import 'core/services/firebase_database_service.dart';
 import 'core/services/language_cache.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'core/lang/language_cubit.dart';
 
 import 'View/auth/data/repos/auth_repo_impl.dart';
 import 'View/auth/domain/repo/auth_repo.dart';
-import 'View/coumminty/data/repos/comunity_repo_impl.dart';
-import 'View/coumminty/domain/repo/comunity_repo.dart';
+import 'View/coumminty/data/repos/chat_repo_impl.dart';
 
 final sl = GetIt.instance;
 
@@ -33,17 +31,14 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AppCache(sl<SharedPreferences>()));
 
   //! Services
-  sl.registerLazySingleton<DatabaseService>(() => FirestoreDatabaseService());
+
   sl.registerLazySingleton<FirebaseAuthService>(
       () => FirebaseAuthService(FirebaseAuth.instance));
 
   //! Repositories
   sl.registerLazySingleton<AuthRepo>(() => AuthRepoImpl(
-      firebaseAuthService: sl<FirebaseAuthService>(),
-      databaseService: sl<DatabaseService>()));
-
-  sl.registerLazySingleton<CommunityRepository>(
-      () => ComunityRepoImpl(sl<DatabaseService>()));
+        firebaseAuthService: sl<FirebaseAuthService>(),
+      ));
 
   //! Cubits/Blocs
   sl.registerFactory(() => ThemeCubit(sl<AppCache>()));
@@ -52,14 +47,15 @@ Future<void> init() async {
 
   sl.registerFactory(() {
     return ChatCubit(
-      sl<CommunityRepository>(),
+      sl<MessageRepoImpl>(),
+      sl<ChatRepoImpl>(),
       sl<FirebaseAuthService>(),
     );
   });
 
   sl.registerFactoryParam<MessagesCubit, String, void>(
     (receiverId, _) => MessagesCubit(
-      communityRepository: sl<CommunityRepository>(),
+      messageRepository: sl<MessageRepoImpl>(),
       firebaseAuthService: sl<FirebaseAuthService>(),
       receiverId: receiverId,
     ),

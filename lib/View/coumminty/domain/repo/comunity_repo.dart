@@ -5,7 +5,7 @@ import '../../../auth/domain/entites/auth_user_entites.dart';
 import '../../data/model/message_model.dart';
 import '../entities/message_entity.dart';
 
-abstract class CommunityRepository {
+abstract class ChatRepository {
   Future<Either<Failure, AuthUserEntites>> loadUser({
     required String uid,
   });
@@ -17,7 +17,9 @@ abstract class CommunityRepository {
   Stream<Either<Failure, List<AuthUserEntites>>> streamChatUsers({
     required String uid,
   });
+}
 
+abstract class MeesageRepository {
   Future<Either<Failure, void>> sendMessage({
     required String chatId,
     required String currentUserId,
@@ -38,12 +40,11 @@ abstract class CommunityRepository {
   Future<Map<String, dynamic>?> getLastMessage({
     required String chatId,
   });
+  String getChatRoomId(String currentUserId, String receiverId);
 
   Future<List<MessageEntity>> getInitialMessages({
     required String chatId,
   });
-
-  String getChatRoomId(String currentUserId, String receiverId);
 
   Future<void> updateUnreadMessagesCount({
     required String chatId,
@@ -55,8 +56,6 @@ abstract class CommunityRepository {
     required String chatId,
     required String userId,
   });
-
-  Future<List<AuthUserEntites>> getCachedChatUsers(String uid);
 
   Future<int> getUnreadMessagesCount(
       {required String chatId, required String uid});

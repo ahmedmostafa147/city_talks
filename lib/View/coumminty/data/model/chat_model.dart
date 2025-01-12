@@ -1,5 +1,5 @@
-import 'message_model.dart';
 import '../../domain/entities/message_entity.dart';
+import 'message_model.dart';
 
 class ChatModel {
   final String chatId;

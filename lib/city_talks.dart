@@ -35,7 +35,7 @@ class CityTalks extends StatelessWidget {
 }
 
 class AppWrapper extends StatelessWidget {
-  const AppWrapper({Key? key}) : super(key: key);
+  const AppWrapper({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class RandomRestaurantsScreen extends StatelessWidget {
   final TextEditingController countryController = TextEditingController();
 
+  RandomRestaurantsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

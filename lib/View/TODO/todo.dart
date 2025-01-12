@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../widget/custom_material_button.dart';
 
 class AddToDoScreen extends StatelessWidget {
+  const AddToDoScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     TextEditingController taskTitleController = TextEditingController();

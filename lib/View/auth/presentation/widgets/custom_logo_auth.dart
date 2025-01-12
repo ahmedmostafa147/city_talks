@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
 
 import '../../../../Core/utils/constants/images.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class AuthHeader extends StatelessWidget {
   final String title;
@@ -12,11 +12,11 @@ class AuthHeader extends StatelessWidget {
   final bool showLogo;
 
   const AuthHeader({
-    Key? key,
+    super.key,
     required this.title,
     required this.greetingMessage,
     this.showLogo = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class AuthHeader extends StatelessWidget {
 }
 
 class _CustomLogoAuth extends StatelessWidget {
-  const _CustomLogoAuth({Key? key}) : super(key: key);
+  const _CustomLogoAuth();
 
   @override
   Widget build(BuildContext context) {
