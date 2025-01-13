@@ -1,5 +1,3 @@
-// lib/View/community/presentation/screens/community_view.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
@@ -9,6 +7,9 @@ import '../../../../../injection_container.dart';
 import '../../all_user_avaliable/view/all_user_available_view.dart';
 import '../../chat/cubit/chats_cubit.dart';
 import '../../chat/view/chats_view.dart';
+import '../../group/cubit/group_cubit.dart';
+import '../../group/view/create_group.dart';
+import 'package:flutter/material.dart';
 
 class CommunityView extends StatefulWidget {
   const CommunityView({
@@ -36,17 +37,8 @@ class _CommunityViewState extends State<CommunityView> {
     super.dispose();
   }
 
-  List<Widget> _buildScreens() => [
-        BlocProvider(
-          create: (context) => sl<ChatCubit>(),
-          child: const ChatsView(),
-        ),
-        BlocProvider(
-          create: (context) => sl<ChatCubit>(),
-          child: const ChatsView(),
-        ),
-        AllUserAvailableView()
-      ];
+  List<Widget> _buildScreens() =>
+      [ChatsView(), CreateGroupScreen(), AllUserAvailableView()];
 
   List<PersistentBottomNavBarItem> _navBarsItems() => [
         PersistentBottomNavBarItem(

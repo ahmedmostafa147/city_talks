@@ -20,7 +20,8 @@ class ChatTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: CircleAvatar(
-        backgroundImage: user.imageUrl != null ? NetworkImage(user.imageUrl!) : null,
+        backgroundImage:
+            user.imageUrl != null ? NetworkImage(user.imageUrl!) : null,
         child: user.imageUrl == null ? Text(user.name[0]) : null,
       ),
       title: Text(user.name),
@@ -28,7 +29,7 @@ class ChatTile extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       subtitle: Text(
         user.lastMessage != null
-            ? MessageModel.fromMap(user.lastMessage!).content
+            ? user.lastMessage!.content
             : 'No messages yet',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -39,8 +40,7 @@ class ChatTile extends StatelessWidget {
         children: [
           Text(
             user.lastMessage != null
-                ? formatMessageTime(
-                    MessageModel.fromMap(user.lastMessage!).timestamp)
+                ? formatMessageTime(user.lastMessage!.timestamp)
                 : '',
             style: TextStyle(
               fontSize: 12.sp,

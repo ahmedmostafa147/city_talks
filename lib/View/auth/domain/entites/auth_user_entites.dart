@@ -1,10 +1,12 @@
+import 'package:city_talks/View/coumminty/domain/entities/message_entity.dart';
+
 class AuthUserEntites {
   final String email;
   final String uId;
   final String name;
   final String? imageUrl;
   final String? phoneNumber;
-  final Map<String, dynamic>? lastMessage;
+  final MessageEntity? lastMessage;
   final int? unreadCounter;
 
   AuthUserEntites({
@@ -17,22 +19,29 @@ class AuthUserEntites {
     this.unreadCounter,
   });
 
-  toMap() {
+  Map<String, dynamic> toMap() {
     return {
       'email': email,
       'uId': uId,
       'name': name,
       'imageUrl': imageUrl,
       'phoneNumber': phoneNumber,
+      'lastMessage': lastMessage,
+      'unreadCounter': unreadCounter,
     };
   }
-   AuthUserEntites copyWith({
+
+  Map<String, dynamic> toJson() {
+    return toMap();
+  }
+
+  AuthUserEntites copyWith({
     String? email,
     String? uId,
     String? name,
     String? imageUrl,
     String? phoneNumber,
-    Map<String, dynamic>? lastMessage,
+    MessageEntity? lastMessage,
     int? unreadCounter,
   }) {
     return AuthUserEntites(

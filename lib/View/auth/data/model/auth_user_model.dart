@@ -30,6 +30,8 @@ class AuthUserModel extends AuthUserEntites {
       name: json['name'],
       imageUrl: json['imageUrl'],
       phoneNumber: json['phoneNumber'],
+      lastMessage: json['lastMessage'],
+      unreadCounter: json['unreadCounter'],
     );
   }
 
@@ -40,16 +42,12 @@ class AuthUserModel extends AuthUserEntites {
       name: map['name'],
       imageUrl: map['imageUrl'],
       phoneNumber: map['phoneNumber'],
+      lastMessage: map['lastMessage'],
+      unreadCounter: map['unreadCounter'],
     );
   }
 
-  factory AuthUserModel.toJson(Map<String, dynamic> json) {
-    return AuthUserModel(
-      email: json['email'],
-      uId: json['uId'],
-      name: json['name'],
-      imageUrl: json['imageUrl'],
-      phoneNumber: json['phoneNumber'],
-    );
+  Map<String, dynamic> toJson() {
+    return toMap();
   }
 }

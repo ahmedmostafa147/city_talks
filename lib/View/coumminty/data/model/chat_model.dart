@@ -1,33 +1,32 @@
+import '../../domain/entities/chat_entity.dart';
 import '../../domain/entities/message_entity.dart';
 import 'message_model.dart';
 
-class ChatModel {
-  final String chatId;
-  final MessageEntity? lastMessage;
-  final int unreadMessagesCount; // إضافة الحقل
-
+class ChatModel extends ChatEntity {
   ChatModel({
-    required this.chatId,
-    this.lastMessage,
-    this.unreadMessagesCount = 0, // قيمة افتراضية
+    required super.id,
+    required super.message,
+    required super.lastMessage,
+    required super.unreadCount,
   });
 
-  factory ChatModel.fromMap(Map<String, dynamic> map) {
-    return ChatModel(
-      chatId: map['chatId'] ?? '',
-      lastMessage: map['lastMessage'] != null
-          ? MessageModel.fromMap(map['lastMessage'])
-          : null,
-      unreadMessagesCount: map['unreadMessagesCount'] ?? 0, // إضافة الحقل
-    );
-  }
-
+  // تحويل إلى Map
   Map<String, dynamic> toMap() {
     return {
-      'chatId': chatId,
-      'lastMessage':
-          lastMessage != null ? (lastMessage as MessageModel).toMap() : null,
-      'unreadMessagesCount': unreadMessagesCount, // إضافة الحقل
+      'id': id,
+      'message': (message as MessageModel).toMap(),
+      'lastMessage': (lastMessage as MessageModel).toMap(),
+      'unreadCount': unreadCount,
     };
+  }
+
+  // إنشاء من Map
+  factory ChatModel.fromMap(Map<String, dynamic> map) {
+    return ChatModel(
+      id: map['id'],
+      message: MessageModel.fromMap(map['message']),
+      lastMessage: MessageModel.fromMap(map['lastMessage']),
+      unreadCount: map['unreadCount'] ?? 0,
+    );
   }
 }

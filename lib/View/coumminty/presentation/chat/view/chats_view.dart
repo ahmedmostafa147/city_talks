@@ -4,10 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';
-import '../../../data/repos/chat_repo_impl.dart';
-import '../../../data/repos/message_repo_impl.dart';
+import '../../../domain/repo/comunity_repo.dart';
 import '../../widgets/chat_tile.dart';
-import '../../widgets/search_field.dart';
 import '../cubit/chats_cubit.dart';
 
 class ChatsView extends StatelessWidget {
@@ -17,8 +15,8 @@ class ChatsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => ChatCubit(
-        sl<MessageRepoImpl>(),
-        sl<ChatRepoImpl>(),
+        sl<MessageRepository>(),
+        sl<ChatRepository>(),
         sl<FirebaseAuthService>(),
       ),
       child: Scaffold(
@@ -37,24 +35,35 @@ class ChatsView extends StatelessWidget {
                 itemCount: chatUsers.length,
                 itemBuilder: (context, index) {
                   final user = chatUsers[index];
-                  return Column(
-                    children: [
-                      SearchField(),
-                      SizedBox(height: 10),
-                      ChatTile(
-                        user: user,
-                        onTap: () {
-                          context.push('/messagesView', extra: user);
-                        },
-                      ),
-                    ],
+                  return ChatTile(
+                    user: user,
+                    onTap: () {
+                      context.push('/messagesView', extra: user);
+                    },
                   );
                 },
               );
             } else if (state is ChatUsersError) {
               return Center(child: Text(state.errorMessage));
             } else {
-              return const Center(child: Text("No chats available."));
+              // نعرض البيانات المخزنة مؤقتًا إذا كانت موجودة
+              final cubit = context.read<ChatCubit>();
+              if (cubit.cachedChatUsers.isNotEmpty) {
+                return ListView.builder(
+                  itemCount: cubit.cachedChatUsers.length,
+                  itemBuilder: (context, index) {
+                    final user = cubit.cachedChatUsers[index];
+                    return ChatTile(
+                      user: user,
+                      onTap: () {
+                        context.push('/messagesView', extra: user);
+                      },
+                    );
+                  },
+                );
+              } else {
+                return const Center(child: CircularProgressIndicator());
+              }
             }
           },
         ),

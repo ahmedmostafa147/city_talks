@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../View/coumminty/data/model/message_model.dart';
@@ -9,19 +11,28 @@ class MessageFirestore implements MessageService {
     ..settings = const Settings(persistenceEnabled: true);
 
   @override
-  @override
   Future<void> sendMessage({
     required String chatId,
+    required String currentUserId,
     required MessageModel message,
+    required String userId2,
     required String chatPath,
     required String messagePath,
   }) async {
-    await _firestore
-        .collection(chatPath)
-        .doc(chatId)
-        .collection(messagePath)
-        .doc(message.id)
-        .set(message.toMap());
+    try {
+      await _firestore
+          .collection(chatPath)
+          .doc(chatId)
+          .collection(messagePath)
+          .doc(message.id)
+          .set(message.toMap());
+
+      await _firestore.collection(chatPath).doc(chatId).update({
+        'lastMessage': message.toMap(),
+      });
+    } catch (e, stackTrace) {
+      log("Error in sendMessage: $e", stackTrace: stackTrace);
+    }
   }
 
   @override
@@ -30,7 +41,7 @@ class MessageFirestore implements MessageService {
     required String chatPath,
     required String messagePath,
     int? limit,
-    DateTime? startAfter,
+    DocumentSnapshot? startAfterDocument,
     bool descending = true,
   }) {
     var query = _firestore
@@ -43,46 +54,48 @@ class MessageFirestore implements MessageService {
       query = query.limit(limit);
     }
 
-    if (startAfter != null) {
-      query = query.startAfter([startAfter.millisecondsSinceEpoch]);
+    if (startAfterDocument != null) {
+      query = query.startAfterDocument(startAfterDocument);
     }
 
     return query.snapshots().map((snapshot) =>
-        snapshot.docs.map((doc) => MessageModel.fromJson(doc.data())).toList());
+        snapshot.docs.map((doc) => MessageModel.fromMap(doc.data())).toList());
   }
 
   @override
   Future<void> updateLastMessage({
     required String chatId,
-    required String currentUserId,
-    required String receiverId,
     required String chatPath,
-    required String message,
-    required DateTime timestamp,
+    required MessageEntity message,
   }) async {
-    final lastMessageData = {
-      "lastMessage": {
-        "content": message,
-        "timestamp": timestamp.millisecondsSinceEpoch,
-        "senderId": currentUserId,
-        "receiverId": receiverId,
-      },
-    };
-    await _firestore
-        .collection(
-          chatPath,
-        )
-        .doc(chatId)
-        .update(lastMessageData);
+    try {
+      await _firestore
+          .collection(chatPath)
+          .doc(chatId)
+          .update({'lastMessage': message});
+    } catch (e, stackTrace) {
+      log("Error in updateLastMessage: $e", stackTrace: stackTrace);
+    }
   }
 
   @override
-  Future<Map<String, dynamic>?> getLastMessage({
+  Future<MessageEntity?> getLastMessage({
     required String chatId,
     required String chatPath,
   }) async {
-    final chatDoc = await _firestore.collection(chatPath).doc(chatId).get();
-    return chatDoc.data()?['lastMessage'] as Map<String, dynamic>?;
+    try {
+      final chatDoc = await _firestore.collection(chatPath).doc(chatId).get();
+      final lastMessageMap =
+          chatDoc.data()?['lastMessage'] as Map<String, dynamic>?;
+
+      if (lastMessageMap != null) {
+        return MessageModel.fromMap(lastMessageMap);
+      }
+      return null;
+    } catch (e, stackTrace) {
+      log("Error in getLastMessage: $e", stackTrace: stackTrace);
+      return null;
+    }
   }
 
   @override
@@ -90,18 +103,29 @@ class MessageFirestore implements MessageService {
     required String chatId,
     required String chatPath,
     required String messagePath,
+    DocumentSnapshot? startAfterDocument,
   }) async {
-    final snapshot = await _firestore
-        .collection(chatPath)
-        .doc(chatId)
-        .collection(messagePath)
-        .orderBy('timestamp', descending: true)
-        .limit(20)
-        .get();
+    try {
+      var query = _firestore
+          .collection(chatPath)
+          .doc(chatId)
+          .collection(messagePath)
+          .orderBy('timestamp', descending: true)
+          .limit(20);
 
-    return snapshot.docs
-        .map((doc) => MessageModel.fromJson(doc.data()))
-        .toList();
+      if (startAfterDocument != null) {
+        query = query.startAfterDocument(startAfterDocument);
+      }
+
+      final snapshot = await query.get();
+
+      return snapshot.docs
+          .map((doc) => MessageModel.fromMap(doc.data()))
+          .toList();
+    } catch (e, stackTrace) {
+      log("Error in getInitialMessages: $e", stackTrace: stackTrace);
+      throw Exception("Failed to load initial messages: $e");
+    }
   }
 
   @override
@@ -109,24 +133,27 @@ class MessageFirestore implements MessageService {
     required String chatId,
     required String userId,
     required String chatPath,
+    required MessageEntity message, // استخدام MessageEntity
     bool increment = true,
   }) async {
-    final chatDoc = _firestore.collection(chatPath).doc(chatId);
+    try {
+      final chatDoc = _firestore.collection(chatPath).doc(chatId);
 
-    final chatSnapshot = await chatDoc.get();
+      final chatSnapshot = await chatDoc.get();
 
-    if (chatSnapshot.exists) {
-      await _firestore.runTransaction((transaction) async {
-        final snapshot = await transaction.get(chatDoc);
-        final data = snapshot.data() as Map<String, dynamic>;
+      if (chatSnapshot.exists) {
+        final data = chatSnapshot.data() as Map<String, dynamic>;
         final currentCount = data['unreadMessagesCount']?[userId] ?? 0;
 
-        transaction.update(chatDoc, {
+        await chatDoc.update({
           'unreadMessagesCount.$userId': increment
               ? currentCount + 1
               : (currentCount - 1).clamp(0, double.infinity),
+          'lastMessage': message// تحديث آخر رسالة
         });
-      });
+      }
+    } catch (e, stackTrace) {
+      log("Error in updateUnreadMessagesCount: $e", stackTrace: stackTrace);
     }
   }
 

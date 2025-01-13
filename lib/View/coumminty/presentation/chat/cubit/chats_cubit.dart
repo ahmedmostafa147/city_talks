@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:city_talks/View/coumminty/domain/repo/comunity_repo.dart';
+
 import '../../../data/repos/chat_repo_impl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
 import 'package:meta/meta.dart';
 
-import '../../../data/repos/message_repo_impl.dart';
 part 'chats_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  final ChatRepoImpl chatRepository;
-  final MessageRepoImpl messageRepository;
+  final ChatRepository chatRepository;
+  final MessageRepository messageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
@@ -25,6 +26,13 @@ class ChatCubit extends Cubit<ChatState> {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
 
     _subscribeToChatUsers();
+  }
+
+  void _loadCachedData() async {
+    final cachedUsers = await chatRepository.getCachedUsers();
+    if (cachedUsers.isNotEmpty) {
+      emit(ChatUsersLoaded(cachedUsers));
+    }
   }
 
   void _subscribeToChatUsers() {
@@ -57,8 +65,7 @@ class ChatCubit extends Cubit<ChatState> {
                 }).toList(),
               );
 
-              cachedChatUsers =
-                  usersWithLastMessage; // تحديث البيانات المخزنة مؤقتًا
+              cachedChatUsers = usersWithLastMessage;
               emit(ChatUsersLoaded(usersWithLastMessage));
             },
           );
@@ -83,18 +90,25 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future loadUsersWithoutChat() async {
+    _usersStreamSubscription?.cancel();
     emit(UsersLoading());
 
     final users = await chatRepository.loadUsersWithoutChat(
       currentUserId: currentUserId,
     );
+
     users.fold(
       (failure) {
         log("Failure in Cubit: ${failure.message}");
         emit(UsersError(failure.message));
       },
-      (users) => emit(UsersLoaded(users)),
+      (users) {
+        if (state != UsersLoaded(users)) {
+          emit(UsersLoaded(users));
+        }
+      },
     );
+    log("Users in Cubit: $users");
   }
 
   Future<void> streamChatUsers() async {

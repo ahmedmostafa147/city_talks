@@ -28,12 +28,25 @@ class _ChatInputWidgetState extends State<ChatInputWidget> {
   bool _isRecording = false;
   bool _isEmojiVisible = false;
   final FocusNode _focusNode = FocusNode();
+  bool _isSending = false;
 
-  void _sendMessage() {
+  void _sendMessage() async {
+    if (_isSending) return;
+
     final messageContent = _messageController.text.trim();
     if (messageContent.isNotEmpty) {
+      setState(() {
+        _isSending = true;
+      });
+
       widget.onSendMessage(messageContent);
       _messageController.clear();
+
+      await Future.delayed(Duration(milliseconds: 500)); // debounce
+
+      setState(() {
+        _isSending = false;
+      });
     }
   }
 

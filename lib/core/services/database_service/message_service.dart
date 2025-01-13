@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../View/coumminty/data/model/message_model.dart';
 
 import '../../../View/coumminty/domain/entities/message_entity.dart';
@@ -5,7 +7,9 @@ import '../../../View/coumminty/domain/entities/message_entity.dart';
 abstract class MessageService {
   Future<void> sendMessage({
     required String chatId,
+    required String currentUserId,
     required MessageModel message,
+    required String userId2,
     required String chatPath,
     required String messagePath,
   });
@@ -15,20 +19,17 @@ abstract class MessageService {
     required String chatPath,
     required String messagePath,
     int? limit,
-    DateTime? startAfter,
+    DocumentSnapshot? startAfterDocument,
     bool descending = true,
   });
 
   Future<void> updateLastMessage({
     required String chatId,
-    required String currentUserId,
-    required String receiverId,
     required String chatPath,
-    required String message,
-    required DateTime timestamp,
+    required MessageEntity message,
   });
 
-  Future<Map<String, dynamic>?> getLastMessage({
+  Future<MessageEntity?> getLastMessage({
     required String chatId,
     required String chatPath,
   });
@@ -36,11 +37,14 @@ abstract class MessageService {
     required String chatId,
     required String chatPath,
     required String messagePath,
+    required DocumentSnapshot? startAfterDocument,
   });
+
   Future<void> updateUnreadMessagesCount({
     required String chatId,
     required String userId,
     required String chatPath,
+    required MessageEntity message, // استخدام MessageEntity
     bool increment = true,
   });
   Future<void> resetUnreadMessagesCount({

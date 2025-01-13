@@ -1,17 +1,18 @@
 import 'dart:async';
+import 'dart:developer';
 
-import '../../../data/repos/message_repo_impl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
 
 import '../../../data/model/message_model.dart';
 import '../../../domain/entities/message_entity.dart';
+import '../../../domain/repo/comunity_repo.dart';
 
 part 'messages_state.dart';
 
 class MessagesCubit extends Cubit<MessagesState> {
-  final MessageRepoImpl messageRepository;
+  final MessageRepository messageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String chatRoomId;
   late final String currentUserId;
@@ -32,41 +33,50 @@ class MessagesCubit extends Cubit<MessagesState> {
   Future<void> _loadInitialMessages() async {
     emit(MessagesLoading());
     try {
-      final messages =
-          await messageRepository.getInitialMessages(chatId: chatRoomId);
+      final messages = await messageRepository
+          .getInitialMessages(chatId: chatRoomId)
+          .timeout(Duration(seconds: 10));
       emit(MessagesLoaded(messages));
-    } catch (e) {
+    } on TimeoutException catch (e, stackTrace) {
+      log("Timeout in _loadInitialMessages: $e", stackTrace: stackTrace);
+      emit(MessagesError("Request timed out while loading initial messages."));
+    } catch (e, stackTrace) {
+      log("Error in _loadInitialMessages: $e", stackTrace: stackTrace);
       emit(MessagesError("Failed to load initial messages: $e"));
     }
   }
 
-  Future<void> loadMoreMessages() async {
-    final currentState = state as MessagesLoaded;
-
-    emit(MessagesLoadingMore());
+  Future<void> markMessagesAsRead() async {
+    if (isClosed) return; // إذا كان الـ Cubit مغلقًا، لا تفعل شيئًا
 
     try {
-      final moreMessages = await messageRepository.getInitialMessages(
+      await messageRepository.resetUnreadMessagesCount(
         chatId: chatRoomId,
+        userId: currentUserId,
       );
 
-      emit(MessagesLoaded([...currentState.messages, ...moreMessages]));
-    } catch (e) {
-      emit(MessagesError("Failed to load more messages: $e"));
-    }
-  }
+      final currentState = state as MessagesLoaded;
+      final updatedMessages = currentState.messages.map((message) {
+        if (message.receiverId == currentUserId) {
+          message.status = MessageStatus.read;
+        }
+        return message;
+      }).toList();
 
-  Future<void> markMessagesAsRead() async {
-    await messageRepository.resetUnreadMessagesCount(
-      chatId: chatRoomId,
-      userId: currentUserId,
-    );
+      emit(MessagesLoaded(updatedMessages));
+    } catch (e, stackTrace) {
+      log("Error in markMessagesAsRead: $e", stackTrace: stackTrace);
+    }
   }
 
   void _subscribeToMessages() {
     _messagesSubscription?.cancel();
-    _messagesSubscription =
-        messageRepository.getMessages(chatId: chatRoomId).listen(
+    _messagesSubscription = messageRepository
+        .getMessages(chatId: chatRoomId)
+        .asyncMap((result) async {
+      await Future.delayed(Duration(milliseconds: 300));
+      return result;
+    }).listen(
       (result) {
         if (!isClosed) {
           result.fold(
@@ -75,8 +85,9 @@ class MessagesCubit extends Cubit<MessagesState> {
           );
         }
       },
-      onError: (error) {
+      onError: (error, stackTrace) {
         if (!isClosed) {
+          log("Error in _subscribeToMessages: $error", stackTrace: stackTrace);
           emit(MessagesError("Failed to load messages: $error"));
         }
       },
@@ -125,7 +136,10 @@ class MessagesCubit extends Cubit<MessagesState> {
       senderId: currentUserId,
       receiverId: receiverId,
       timestamp: now,
-      status: MessageStatus.sending,
+      isRead: false,
+      type: MessageType.text,
+
+      status: MessageStatus.sending, // حالة الرسالة بتكون sending في البداية
     );
 
     _pendingMessages.add(message);
@@ -142,32 +156,28 @@ class MessagesCubit extends Cubit<MessagesState> {
         userId2: receiverId,
       );
 
-      // تحديث حالة الرسالة في القائمة الأصلية
-      final updatedMessages = (state as MessagesLoaded).messages.map((msg) {
-        if (msg.id == message.id) {
-          return message..status = MessageStatus.sent;
-        }
-        return msg;
-      }).toList();
+      // تحديث حالة الرسالة لـ sent بعد الإرسال
+      message.status = MessageStatus.sent;
 
       await messageRepository.updateLastMessage(
         currentUserId: currentUserId,
         receiverId: receiverId,
-        message: message.content,
-        timestamp: now,
+        message: message,
       );
 
       await messageRepository.updateUnreadMessagesCount(
         chatId: chatRoomId,
         userId: receiverId,
         increment: true,
+        message: message,
       );
 
       _pendingMessages.remove(message);
       if (!isClosed) {
-        emit(MessagesLoaded([..._pendingMessages, ...updatedMessages]));
+        emit(MessagesLoaded(
+            [..._pendingMessages, ...(state as MessagesLoaded).messages]));
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       _pendingMessages.remove(message);
       message.status = MessageStatus.failed;
       if (!isClosed) {
@@ -178,9 +188,9 @@ class MessagesCubit extends Cubit<MessagesState> {
   }
 
   @override
-  Future<void> close() {
-    _messagesSubscription?.cancel();
+  Future<void> close() async {
+    await _messagesSubscription?.cancel();
     scrollController.dispose();
-    return super.close();
+    await super.close();
   }
 }

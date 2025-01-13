@@ -41,21 +41,29 @@ class ChatBubble extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (messageModel.status == MessageStatus.sending)
-                  const Icon(Icons.access_time, size: 12, color: Colors.white),
-                if (messageModel.status == MessageStatus.sent)
-                  const Icon(Icons.done, size: 12, color: AppColors.white),
-                if (messageModel.status == MessageStatus.delivered)
-                  const Icon(Icons.done_all, size: 12, color: AppColors.white),
-                if (messageModel.status == MessageStatus.read)
-                  const Icon(Icons.done_all, size: 12, color: Colors.blue),
-                if (messageModel.status == MessageStatus.failed)
-                  const Icon(Icons.error, size: 12, color: Colors.red),
+                _buildMessageStatusIcon(messageModel.status),
               ],
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildMessageStatusIcon(MessageStatus status) {
+    switch (status) {
+      case MessageStatus.sending:
+        return const Icon(Icons.access_time, size: 12, color: Colors.white);
+      case MessageStatus.sent:
+        return const Icon(Icons.done, size: 12, color: AppColors.white);
+      case MessageStatus.delivered:
+        return const Icon(Icons.done_all, size: 12, color: AppColors.white);
+      case MessageStatus.read:
+        return const Icon(Icons.done_all, size: 12, color: Colors.blue);
+      case MessageStatus.failed:
+        return const Icon(Icons.error, size: 12, color: Colors.red);
+      default:
+        return const SizedBox.shrink();
+    }
   }
 }

@@ -17,9 +17,11 @@ abstract class ChatRepository {
   Stream<Either<Failure, List<AuthUserEntites>>> streamChatUsers({
     required String uid,
   });
+
+  Future<List<AuthUserEntites>> getCachedUsers();
 }
 
-abstract class MeesageRepository {
+abstract class MessageRepository {
   Future<Either<Failure, void>> sendMessage({
     required String chatId,
     required String currentUserId,
@@ -34,12 +36,13 @@ abstract class MeesageRepository {
   Future<Either<Failure, void>> updateLastMessage({
     required String currentUserId,
     required String receiverId,
-    required String message,
-    required DateTime timestamp,
+    required MessageEntity message,
   });
-  Future<Map<String, dynamic>?> getLastMessage({
+
+  Future<MessageEntity?> getLastMessage({
     required String chatId,
   });
+
   String getChatRoomId(String currentUserId, String receiverId);
 
   Future<List<MessageEntity>> getInitialMessages({
@@ -49,6 +52,7 @@ abstract class MeesageRepository {
   Future<void> updateUnreadMessagesCount({
     required String chatId,
     required String userId,
+    required MessageEntity message,
     bool increment = true,
   });
 
