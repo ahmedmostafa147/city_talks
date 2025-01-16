@@ -7,12 +7,9 @@ class GroupModel {
   final String description;
   final String adminId;
   final Map<String, String> membersWithRoles;
-  final DateTime createdAt;
   final GroupMessageEntity? lastMessage;
-  final int messageCount;
   final bool isPublic;
   final int maxMembers;
-  final DateTime lastActiveAt;
 
   GroupModel({
     required this.id,
@@ -20,13 +17,10 @@ class GroupModel {
     required this.description,
     required this.adminId,
     required this.membersWithRoles,
-    required this.createdAt,
     this.lastMessage,
-    this.messageCount = 0,
     this.isPublic = true,
     this.maxMembers = 100,
-    DateTime? lastActiveAt,
-  }) : lastActiveAt = lastActiveAt ?? createdAt;
+  });
 
   // تحويل GroupModel إلى GroupEntity
   GroupEntity toEntity() {
@@ -36,12 +30,9 @@ class GroupModel {
       description: description,
       adminId: adminId,
       membersWithRoles: membersWithRoles,
-      createdAt: createdAt,
       lastMessage: lastMessage,
-      messageCount: messageCount,
       isPublic: isPublic,
       maxMembers: maxMembers,
-      lastActiveAt: lastActiveAt,
     );
   }
 
@@ -53,28 +44,56 @@ class GroupModel {
       description: entity.description,
       adminId: entity.adminId,
       membersWithRoles: entity.membersWithRoles,
-      createdAt: entity.createdAt,
       lastMessage: entity.lastMessage,
-      messageCount: entity.messageCount,
       isPublic: entity.isPublic,
       maxMembers: entity.maxMembers,
-      lastActiveAt: entity.lastActiveAt,
     );
   }
 
-  // تحويل GroupModel إلى Map
   Map<String, dynamic> toMap() {
     return {
+      'id': id, // أضف هذا الحقل
       'name': name,
       'description': description,
       'adminId': adminId,
       'membersWithRoles': membersWithRoles,
-      'createdAt': createdAt,
-      'lastMessage': lastMessage,
-      'messageCount': messageCount,
+      'lastMessage': lastMessage?.toMap(),
       'isPublic': isPublic,
       'maxMembers': maxMembers,
-      'lastActiveAt': lastActiveAt,
     };
+  }
+
+  // تحويل Map إلى GroupModel
+
+  factory GroupModel.fromMap(Map<String, dynamic> map, String id) {
+    return GroupModel(
+      id: id,
+      name: map['name'],
+      description: map['description'],
+      adminId: map['adminId'],
+      membersWithRoles: map['membersWithRoles'],
+      lastMessage: map['lastMessage'],
+      isPublic: map['isPublic'],
+      maxMembers: map['maxMembers'],
+    );
+  }
+
+  factory GroupModel.fromJson(Map<String, dynamic> json) {
+    return GroupModel(
+      id: json['id'] ?? '', // قيمة افتراضية إذا كان الحقل مفقوداً
+      name: json['name'] ?? 'No Name', // قيمة افتراضية إذا كان الحقل مفقوداً
+      description: json['description'] ??
+          'No Description', // قيمة افتراضية إذا كان الحقل مفقوداً
+      adminId: json['adminId'] ?? '', // قيمة افتراضية إذا كان الحقل مفقوداً
+      membersWithRoles: Map<String, String>.from(json['membersWithRoles'] ??
+          {}), // قيمة افتراضية إذا كان الحقل مفقوداً
+      // تحويل Timestamp إلى DateTime
+      lastMessage: json['lastMessage'] != null
+          ? GroupMessageEntity.fromJson(json['lastMessage'])
+          : null, // lastMessage يمكن أن تكون null
+
+      isPublic: json['isPublic'] ?? true,
+      maxMembers: json['maxMembers'] ?? 100,
+    );
   }
 }

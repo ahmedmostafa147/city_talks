@@ -1,7 +1,8 @@
-import 'package:city_talks/View/coumminty/presentation/group/view/add_member.dart';
+import 'add_member.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:city_talks/View/coumminty/presentation/group/cubit/group_cubit.dart';
+import '../group_cubit/group_cubit.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';
@@ -69,14 +70,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 ElevatedButton(
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => SelectMembersScreen(
-                            groupName: _nameController.text,
-                            groupDescription: _descriptionController.text,
-                          ),
-                        ),
+                      context.push(
+                        '/selectMembersScreen',
+                        extra: {
+                          'name': _nameController.text,
+                          'description': _descriptionController.text,
+                        },
                       );
                     }
                   },

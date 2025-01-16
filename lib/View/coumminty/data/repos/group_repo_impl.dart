@@ -1,14 +1,13 @@
 import 'dart:developer';
 
-import 'package:city_talks/View/auth/data/model/auth_user_model.dart';
-import 'package:city_talks/core/backend/endpoints.dart';
-import 'package:city_talks/core/services/database_service/group_service.dart';
+import '../../../auth/data/model/auth_user_model.dart';
+import '../../../../core/backend/endpoints.dart';
+import '../../../../core/services/database_service/group_service.dart';
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/group_entity.dart';
 import '../../domain/repo/group_repo.dart';
-import '../model/group_message_model.dart';
 import '../model/group_model.dart';
 
 class GroupRepositoryImpl implements GroupRepo {
@@ -28,6 +27,22 @@ class GroupRepositoryImpl implements GroupRepo {
     } catch (e) {
       log("Error in createGroup: $e");
       return left(ServerFailure("An error occurred while creating group. "));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<GroupEntity>>> getGroups(
+      {required String userId}) async {
+    try {
+      List<GroupModel> groups = await _groupService.getGroups(
+        path: EndPoints.groups,
+        userId: userId,
+      );
+
+      return right(groups.map((e) => e.toEntity()).toList());
+    } catch (e) {
+      log("Error in getGroups: $e");
+      return left(ServerFailure("An error occurred while getting groups. "));
     }
   }
 

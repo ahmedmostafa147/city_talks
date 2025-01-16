@@ -1,15 +1,13 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../core/utils/constants/images.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
-import '../../../../../Core/utils/constants/images.dart';
-import '../../../../../injection_container.dart';
-import '../../all_user_avaliable/view/all_user_available_view.dart';
-import '../../chat/cubit/chats_cubit.dart';
+import '../../chat/widgets/all_user_available_view.dart';
 import '../../chat/view/chats_view.dart';
-import '../../group/cubit/group_cubit.dart';
 import '../../group/view/create_group.dart';
 import 'package:flutter/material.dart';
+
+import '../../group/view/group_view.dart';
 
 class CommunityView extends StatefulWidget {
   const CommunityView({
@@ -38,7 +36,7 @@ class _CommunityViewState extends State<CommunityView> {
   }
 
   List<Widget> _buildScreens() =>
-      [ChatsView(), CreateGroupScreen(), AllUserAvailableView()];
+      [ChatsView(), GroupView(), AllUserAvailableView()];
 
   List<PersistentBottomNavBarItem> _navBarsItems() => [
         PersistentBottomNavBarItem(
@@ -47,7 +45,7 @@ class _CommunityViewState extends State<CommunityView> {
           title: "Chat",
           icon: ImageIcon(
             AssetImage(
-              Assets.imagesHouseBlank,
+              Assets.imagesMessages,
             ),
           ),
           activeColorPrimary: Colors.teal,
@@ -58,9 +56,7 @@ class _CommunityViewState extends State<CommunityView> {
               fontSize: 12.sp, fontFamily: "Mano", fontWeight: FontWeight.w600),
           title: "Groups",
           icon: ImageIcon(
-            AssetImage(
-              Assets.imagesSearch,
-            ),
+            AssetImage(Assets.imagesPeople),
           ),
           activeColorPrimary: Colors.teal,
           inactiveColorPrimary: Colors.grey,
@@ -70,7 +66,7 @@ class _CommunityViewState extends State<CommunityView> {
               fontSize: 12.sp, fontFamily: "Mano", fontWeight: FontWeight.w600),
           title: "People",
           icon: ImageIcon(
-            AssetImage(Assets.imagesBusiness),
+            AssetImage(Assets.imagesCircleUser),
           ),
           activeColorPrimary: Colors.teal,
           inactiveColorPrimary: Colors.grey,

@@ -1,17 +1,15 @@
 import 'message_entity.dart';
 
 class ChatEntity {
-  final String id;
-  final MessageEntity message;
-  final MessageEntity lastMessage;
-  final int unreadCount;
+  final String chatId;
+  final List<String> participants;
+  final DateTime createdAt;
+  final MessageEntity? lastMessage;
 
   ChatEntity({
-    required this.id,
-    required this.message,
+    required this.chatId,
+    required this.participants,
+    required this.createdAt,
     required this.lastMessage,
-    required this.unreadCount,
   });
-
- 
 }

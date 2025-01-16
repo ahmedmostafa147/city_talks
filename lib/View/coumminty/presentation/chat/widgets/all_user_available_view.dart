@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../injection_container.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
-import '../../chat/cubit/chats_cubit.dart';
+import '../cubit/chats_cubit.dart';
 
 class AllUserAvailableView extends StatelessWidget {
   const AllUserAvailableView({super.key});
@@ -21,9 +21,7 @@ class AllUserAvailableView extends StatelessWidget {
           ),
           body: BlocListener<ChatCubit, ChatState>(
             listener: (context, state) {
-              if (state is UsersLoaded) {
-                // القيام بأي عمل إضافي هنا
-              }
+              if (state is UsersLoaded) {}
             },
             child: BlocBuilder<ChatCubit, ChatState>(
               builder: (context, state) {

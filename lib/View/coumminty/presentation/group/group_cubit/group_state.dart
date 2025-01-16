@@ -13,6 +13,12 @@ class UsersLoaded extends GroupState {
   UsersLoaded(this.users);
 }
 
+class GroupsLoaded extends GroupState {
+  final List<GroupEntity> groups;
+
+  GroupsLoaded(this.groups);
+}
+
 class MemberAdded extends GroupState {}
 
 class GroupError extends GroupState {

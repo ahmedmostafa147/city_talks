@@ -14,7 +14,22 @@ class GroupMessageModel extends GroupMessageEntity {
   });
 
   // تحويل إلى Map
+  @override
   Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'groupId': groupId,
+      'senderId': senderId,
+      'content': content,
+      'timestamp': timestamp.millisecondsSinceEpoch,
+      'status': status.toString(),
+      'mediaUrl': mediaUrl,
+      'type': type.toString(),
+      'readBy': readBy,
+    };
+  }
+
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'groupId': groupId,
@@ -75,6 +90,25 @@ class GroupMessageModel extends GroupMessageEntity {
       mediaUrl: entity.mediaUrl,
       type: entity.type,
       readBy: entity.readBy,
+    );
+  }
+  factory GroupMessageModel.fromJson(Map<String, dynamic> json) {
+    return GroupMessageModel(
+      id: json['id'],
+      groupId: json['groupId'],
+      senderId: json['senderId'],
+      content: json['content'],
+      timestamp: DateTime.fromMillisecondsSinceEpoch(json['timestamp']),
+      status: MessageGroupStatus.values.firstWhere(
+        (e) => e.toString() == json['status'],
+        orElse: () => MessageGroupStatus.sent,
+      ),
+      mediaUrl: json['mediaUrl'],
+      type: MessageGroupType.values.firstWhere(
+        (e) => e.toString() == json['type'],
+        orElse: () => MessageGroupType.text,
+      ),
+      readBy: List<String>.from(json['readBy'] ?? []),
     );
   }
 }

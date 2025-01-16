@@ -1,3 +1,4 @@
+import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,10 +11,12 @@ import '../cubit/messages_cubit.dart';
 
 class MessagesView extends StatelessWidget {
   final AuthUserEntites user;
+  final ChatEntity? chatEntity;
 
   const MessagesView({
     super.key,
     required this.user,
+    required this.chatEntity,
   });
 
   @override
@@ -21,9 +24,7 @@ class MessagesView extends StatelessWidget {
     final currentUserId = sl<FirebaseAuthService>().getCurrentUser()!.uid;
 
     return BlocProvider(
-      create: (context) => sl<MessagesCubit>(
-        param1: user.uId,
-      )..loadMessages(),
+      create: (context) => sl<MessagesCubit>()..loadMessages(chat: chatEntity!),
       child: Scaffold(
         appBar: AppBar(
           title: Row(
@@ -45,9 +46,7 @@ class MessagesView extends StatelessWidget {
             Expanded(
               child: BlocConsumer<MessagesCubit, MessagesState>(
                 listener: (context, state) {
-                  if (state is MessagesLoaded) {
-                    context.read<MessagesCubit>().markMessagesAsRead();
-                  }
+                  if (state is MessagesLoaded) {}
                 },
                 builder: (context, state) {
                   if (state is MessagesLoading) {
@@ -61,8 +60,6 @@ class MessagesView extends StatelessWidget {
                     }
                     return ListView.builder(
                       reverse: true,
-                      controller:
-                          context.read<MessagesCubit>().scrollController,
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
                         final message = messages[index];
@@ -95,12 +92,7 @@ class MessagesView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ChatInputWidget(
-                          onSendMessage: (message) {
-                            context.read<MessagesCubit>().sendMessage(
-                                  content: message,
-                                  receiverId: user.uId,
-                                );
-                          },
+                          onSendMessage: (message) {},
                           onStartRecording: () {},
                           onStopRecording: () {},
                         ),

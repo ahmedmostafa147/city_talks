@@ -1,4 +1,4 @@
-import 'package:city_talks/View/coumminty/domain/repo/group_repo.dart';
+import '../../../domain/repo/group_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
@@ -37,12 +37,9 @@ class GroupCubit extends Cubit<GroupState> {
         description: description,
         adminId: currentUserId,
         membersWithRoles: membersWithRoles ?? {},
-        createdAt: createdAt ?? DateTime.now(),
         lastMessage: lastMessage,
-        messageCount: messageCount,
         isPublic: isPublic,
         maxMembers: maxMembers,
-        lastActiveAt: lastActiveAt,
       );
 
       await groupRepository.createGroup(group);
@@ -50,6 +47,22 @@ class GroupCubit extends Cubit<GroupState> {
       emit(GroupCreated());
     } catch (e) {
       emit(GroupError('Failed to create group: $e'));
+    }
+  }
+
+  Future<void> loadGroups() async {
+    emit(GroupLoading());
+
+    try {
+      final groups = await groupRepository.getGroups(userId: currentUserId);
+
+      groups.fold((failure) {
+        emit(GroupError(failure.message));
+      }, (groups) {
+        emit(GroupsLoaded(groups));
+      });
+    } catch (e) {
+      emit(GroupError('Failed to load groups: $e'));
     }
   }
 

@@ -1,21 +1,16 @@
-import 'dart:convert';
 import 'dart:developer';
 
-import 'package:city_talks/View/auth/domain/entites/auth_user_entites.dart';
-import 'package:city_talks/core/services/database_service/chat_service.dart';
+import 'package:city_talks/core/error/exceptions.dart';
+
+import '../../../View/coumminty/data/model/chat_model.dart';
+import '../database_service/chat_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../View/auth/data/model/auth_user_model.dart';
-import '../user_cache/user_cache_manager.dart';
 
 class ChatFirestore implements ChatService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance
     ..settings = const Settings(persistenceEnabled: true);
-  final UserCacheManager _userCacheManager;
-
-  ChatFirestore(SharedPreferences prefs)
-      : _userCacheManager = UserCacheManager(prefs);
 
   @override
   Future<AuthUserModel> loadUser({
@@ -25,7 +20,7 @@ class ChatFirestore implements ChatService {
     final userDoc = await _firestore.collection(path).doc(uid).get();
 
     if (!userDoc.exists) {
-      throw UserNotFoundException('User not found');
+      throw CustomException(message: 'User not found');
     }
 
     final userData = userDoc.data() as Map<String, dynamic>;
@@ -63,12 +58,12 @@ class ChatFirestore implements ChatService {
       return users;
     } catch (e, stackTrace) {
       log("Error in loadUsersWithoutChat: $e", stackTrace: stackTrace);
-      throw ChatServiceException('Failed to load users without chat: $e');
+      throw CustomException(message: e.toString());
     }
   }
 
   @override
-  Stream<List<AuthUserModel>> streamChatUsers({
+  Stream<List<ChatModel>> streamUserChats({
     required String uid,
     required String chatPath,
     required String userPath,
@@ -77,38 +72,11 @@ class ChatFirestore implements ChatService {
         .collection(chatPath)
         .where('participants', arrayContains: uid)
         .snapshots()
-        .asyncMap((chatSnapshot) async {
-      try {
-        if (chatSnapshot.docs.isEmpty) return [];
-
-        final participantIds = _getParticipantIds(chatSnapshot, uid);
-
-        if (participantIds.isEmpty) return [];
-
-        final usersSnapshot = await _firestore
-            .collection(userPath)
-            .where('uId', whereIn: participantIds.toList())
-            .get()
-            .timeout(Duration(seconds: 10));
-
-        return usersSnapshot.docs
-            .map((doc) => AuthUserModel.fromJson(doc.data()))
-            .toList();
-      } catch (e, stackTrace) {
-        log("Error in streamChatUsers (Data Source): $e",
-            stackTrace: stackTrace);
-        throw ChatServiceException('Failed to stream chat users: $e');
-      }
+        .map((chatSnapshot) {
+      return chatSnapshot.docs
+          .map((doc) => ChatModel.fromJson(doc.data()))
+          .toList();
     });
-  }
-
-  Set<String> _getParticipantIds(QuerySnapshot chatSnapshot, String uid) {
-    return chatSnapshot.docs.expand((doc) {
-      List<String> participants = List<String>.from(
-          (doc.data()! as Map<String, dynamic>)['participants']);
-      participants.remove(uid);
-      return participants;
-    }).toSet();
   }
 
   @override
@@ -122,14 +90,4 @@ class ChatFirestore implements ChatService {
       'createdAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-}
-
-class UserNotFoundException implements Exception {
-  final String message;
-  UserNotFoundException(this.message);
-}
-
-class ChatServiceException implements Exception {
-  final String message;
-  ChatServiceException(this.message);
 }

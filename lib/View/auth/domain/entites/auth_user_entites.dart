@@ -1,4 +1,4 @@
-import 'package:city_talks/View/coumminty/domain/entities/message_entity.dart';
+import '../../../coumminty/domain/entities/message_entity.dart';
 
 class AuthUserEntites {
   final String email;

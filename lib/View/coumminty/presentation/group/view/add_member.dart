@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:city_talks/View/coumminty/presentation/group/cubit/group_cubit.dart';
-import 'package:city_talks/View/auth/data/model/auth_user_model.dart';
+import '../group_cubit/group_cubit.dart';
+import '../../../../auth/data/model/auth_user_model.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';

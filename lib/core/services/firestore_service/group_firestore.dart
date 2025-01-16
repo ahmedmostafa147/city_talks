@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:city_talks/View/auth/data/model/auth_user_model.dart';
-import 'package:city_talks/core/services/database_service/group_service.dart';
+import '../../../View/auth/data/model/auth_user_model.dart';
+import '../database_service/group_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../View/coumminty/data/model/group_model.dart';
@@ -11,14 +11,34 @@ class GroupFirestore extends GroupService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
-  Future<void> createGroup(
-      {required GroupModel group, required String path}) async {
+  Future<void> createGroup({
+    required GroupModel group,
+    required String path,
+  }) async {
     try {
-      await _firestore.collection(path).add(group.toMap());
-      log('Group created successfully');
+      await _firestore.collection(path).doc(group.id).set(group.toMap());
+      log('Group created successfully with ID: ${group.id}');
     } catch (e) {
       throw CustomException(
           message: 'An error occurred. Please try again later $e');
+    }
+  }
+
+  @override
+  Future<List<GroupModel>> getGroups(
+      {required String userId, required String path}) async {
+    try {
+      final snapshot = await _firestore
+          .collection(path)
+          .where('membersWithRoles.$userId', isNotEqualTo: null)
+          .get();
+
+      return snapshot.docs
+          .map((doc) => GroupModel.fromJson(doc.data()))
+          .toList();
+    } catch (e) {
+      throw CustomException(
+          message: 'An error occurred in firbase. Please try again later $e');
     }
   }
 

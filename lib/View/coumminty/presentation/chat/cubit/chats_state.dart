@@ -9,7 +9,7 @@ class ChatInitial extends ChatState {}
 class UserLoading extends ChatState {}
 
 class UserLoaded extends ChatState {
-  final  AuthUserEntites user;
+  final AuthUserEntites user;
   UserLoaded(this.user);
 }
 
@@ -35,8 +35,8 @@ class UsersError extends ChatState {
 class LoadingChatUsers extends ChatState {}
 
 class ChatUsersLoaded extends ChatState {
-  final List<AuthUserEntites> users;
-  ChatUsersLoaded(this.users);
+  final List<ChatEntity> chat;
+  ChatUsersLoaded(this.chat);
 }
 
 class ChatUsersError extends ChatState {

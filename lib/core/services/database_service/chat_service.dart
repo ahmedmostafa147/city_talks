@@ -1,4 +1,6 @@
-import 'package:city_talks/View/auth/data/model/auth_user_model.dart';
+import 'package:city_talks/View/coumminty/data/model/chat_model.dart';
+
+import '../../../View/auth/data/model/auth_user_model.dart';
 
 abstract class ChatService {
   Future<AuthUserModel> loadUser({
@@ -11,7 +13,7 @@ abstract class ChatService {
     required String currentUserId,
   });
 
-  Stream<List<AuthUserModel>> streamChatUsers({
+  Stream<List<ChatModel>> streamUserChats({
     required String uid,
     required String chatPath,
     required String userPath,

@@ -38,3 +38,8 @@ String formatMessageTime(DateTime messageTime) {
   // السنوات السابقة
   return "${messageTime.day}/${messageTime.month}/${messageTime.year}";
 }
+
+String createChatId(String currentUserUid, String receiverUid) {
+  List<String> sortedUids = [currentUserUid, receiverUid]..sort();
+  return "${sortedUids[0]}_${sortedUids[1]}";
+}

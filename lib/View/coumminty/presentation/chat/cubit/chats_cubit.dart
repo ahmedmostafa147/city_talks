@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:city_talks/View/coumminty/domain/repo/comunity_repo.dart';
+import '../../../domain/entities/chat_entity.dart';
+import '../../../domain/repo/comunity_repo.dart';
 
-import '../../../data/repos/chat_repo_impl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
@@ -13,85 +13,38 @@ part 'chats_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   final ChatRepository chatRepository;
-  final MessageRepository messageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
   List<AuthUserEntites> cachedChatUsers = [];
+  bool _isClosed = false;
   ChatCubit(
-    this.messageRepository,
     this.chatRepository,
     this.firebaseAuthService,
   ) : super(ChatInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
-
-    _subscribeToChatUsers();
   }
 
-  void _loadCachedData() async {
-    final cachedUsers = await chatRepository.getCachedUsers();
-    if (cachedUsers.isNotEmpty) {
-      emit(ChatUsersLoaded(cachedUsers));
-    }
-  }
-
-  void _subscribeToChatUsers() {
-    _usersStreamSubscription?.cancel();
-    _usersStreamSubscription =
-        chatRepository.streamChatUsers(uid: currentUserId).listen(
-      (result) {
-        if (!isClosed) {
-          result.fold(
-            (failure) => emit(ChatUsersError(failure.message)),
-            (users) async {
-              final usersWithLastMessage = await Future.wait(
-                users.map((user) async {
-                  final chatId =
-                      messageRepository.getChatRoomId(currentUserId, user.uId);
-
-                  final lastMessage =
-                      await messageRepository.getLastMessage(chatId: chatId);
-
-                  final unreadCount =
-                      await messageRepository.getUnreadMessagesCount(
-                    chatId: chatId,
-                    uid: currentUserId,
-                  );
-
-                  return user.copyWith(
-                    lastMessage: lastMessage,
-                    unreadCounter: unreadCount,
-                  );
-                }).toList(),
-              );
-
-              cachedChatUsers = usersWithLastMessage;
-              emit(ChatUsersLoaded(usersWithLastMessage));
-            },
-          );
-        }
-      },
-      onError: (error) {
-        if (!isClosed) {
-          emit(ChatUsersError("Failed to load chat users: $error"));
-        }
-      },
-    );
-  }
-
-  Future<void> loadUser() async {
+  Future<AuthUserEntites> loadUser(String userId) async {
     emit(UserLoading());
 
-    final user = await chatRepository.loadUser(uid: currentUserId);
-    user.fold(
-      (failure) => emit(UserError(failure.message)),
-      (user) => emit(UserLoaded(user)),
+    final user = await chatRepository.loadUser(uid: userId);
+    return user.fold(
+      (failure) {
+        emit(UserError(failure.message));
+        throw failure;
+      },
+      (user) {
+        emit(UserLoaded(user));
+        return user;
+      },
     );
   }
 
   Future loadUsersWithoutChat() async {
-    _usersStreamSubscription?.cancel();
+    if (_isClosed) return;
     emit(UsersLoading());
+    _usersStreamSubscription?.cancel();
 
     final users = await chatRepository.loadUsersWithoutChat(
       currentUserId: currentUserId,
@@ -114,59 +67,29 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> streamChatUsers() async {
     emit(LoadingChatUsers());
 
-    try {
-      final currentUserId = firebaseAuthService.getCurrentUser()!.uid;
+    _usersStreamSubscription = chatRepository
+        .streamChatUsers(
+      uid: currentUserId,
+    )
+        .listen(
+      (event) {
+        if (_isClosed) return;
 
-      final usersStream = chatRepository.streamChatUsers(uid: currentUserId);
-
-      await for (final usersEither in usersStream) {
-        if (isClosed) return;
-
-        usersEither.fold(
-          (failure) {
-            if (!isClosed) {
-              emit(ChatUsersError(failure.message));
-            }
-          },
-          (users) async {
-            if (isClosed) return;
-
-            final usersWithLastMessage = await Future.wait(
-              users.map((user) async {
-                final chatId =
-                    messageRepository.getChatRoomId(currentUserId, user.uId);
-
-                final lastMessage =
-                    await messageRepository.getLastMessage(chatId: chatId);
-
-                final unreadCount =
-                    await messageRepository.getUnreadMessagesCount(
-                  chatId: chatId,
-                  uid: currentUserId,
-                );
-
-                return user.copyWith(
-                  lastMessage: lastMessage,
-                  unreadCounter: unreadCount,
-                );
-              }).toList(),
-            );
-
-            if (!isClosed) {
-              emit(ChatUsersLoaded(usersWithLastMessage));
+        event.fold(
+          (failure) => emit(ChatUsersError(failure.message)),
+          (chat) {
+            if (state != ChatUsersLoaded(chat)) {
+              emit(ChatUsersLoaded(chat));
             }
           },
         );
-      }
-    } catch (e) {
-      if (!isClosed) {
-        emit(ChatUsersError("Failed to load chat users: $e"));
-      }
-    }
+      },
+    );
   }
 
   @override
   Future<void> close() {
+    _isClosed = true;
     _usersStreamSubscription?.cancel();
     return super.close();
   }

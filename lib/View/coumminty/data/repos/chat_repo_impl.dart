@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:city_talks/View/coumminty/data/model/chat_model.dart';
+import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,30 +10,15 @@ import '../../../../core/backend/endpoints.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/services/database_service/chat_service.dart';
-import '../../../auth/data/model/auth_user_model.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
 import '../../domain/repo/comunity_repo.dart';
 
 class ChatRepoImpl extends ChatRepository {
   final ChatService _chatService;
-  final SharedPreferences _prefs;
 
-  ChatRepoImpl(this._chatService, this._prefs);
-
-  Future<void> _cacheUsers(List<AuthUserEntites> users) async {
-    final userJsonList = users.map((user) => user.toJson()).toList();
-    await _prefs.setString('cached_users', jsonEncode(userJsonList));
-  }
-
-  @override
-  Future<List<AuthUserEntites>> getCachedUsers() async {
-    final cachedUsers = _prefs.getString('cached_users');
-    if (cachedUsers != null) {
-      final userJsonList = jsonDecode(cachedUsers) as List<dynamic>;
-      return userJsonList.map((json) => AuthUserModel.fromJson(json)).toList();
-    }
-    return [];
-  }
+  ChatRepoImpl(
+    this._chatService,
+  );
 
   @override
   Future<Either<Failure, AuthUserEntites>> loadUser({
@@ -68,16 +55,11 @@ class ChatRepoImpl extends ChatRepository {
   }
 
   @override
-  Stream<Either<Failure, List<AuthUserEntites>>> streamChatUsers({
+  Stream<Either<Failure, List<ChatEntity>>> streamChatUsers({
     required String uid,
   }) async* {
     try {
-      final cachedUsers = await getCachedUsers();
-      if (cachedUsers.isNotEmpty) {
-        yield right(cachedUsers);
-      }
-
-      final usersStream = _chatService.streamChatUsers(
+      final usersStream = _chatService.streamUserChats(
         uid: uid,
         chatPath: EndPoints.chats,
         userPath: EndPoints.users,
@@ -85,7 +67,6 @@ class ChatRepoImpl extends ChatRepository {
 
       yield* usersStream.map(
         (users) {
-          _cacheUsers(users);
           return Right(users);
         },
       );

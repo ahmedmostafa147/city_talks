@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
 import '../../data/model/message_model.dart';
 import '../../domain/entities/message_entity.dart';
-import '../../../../core/theme/app_colors.dart';
 
 class ChatBubble extends StatelessWidget {
   final MessageEntity message;
