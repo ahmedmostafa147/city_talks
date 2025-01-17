@@ -15,6 +15,7 @@ class MessageModel extends MessageEntity {
   });
 
   // تحويل إلى Map
+  @override
   Map<String, dynamic> toMap() {
     return {
       'chatId': chatId,

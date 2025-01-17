@@ -5,20 +5,18 @@ abstract class ChatState {}
 
 class ChatInitial extends ChatState {}
 
-//////////////////////////// حالات تحميل المستخدم////////////////////////
-class UserLoading extends ChatState {}
+class LoadingChatUsers extends ChatState {}
 
-class UserLoaded extends ChatState {
-  final AuthUserEntites user;
-  UserLoaded(this.user);
+class ChatUsersLoaded extends ChatState {
+  final List<ChatEntity> chat;
+  ChatUsersLoaded(this.chat);
 }
 
-class UserError extends ChatState {
+class ChatUsersError extends ChatState {
   final String errorMessage;
-  UserError(this.errorMessage);
+  ChatUsersError(this.errorMessage);
 }
 
-//////////////////////// حالات تحميل المستخدمين////////////////////////
 class UsersLoading extends ChatState {}
 
 class UsersLoaded extends ChatState {
@@ -31,15 +29,14 @@ class UsersError extends ChatState {
   UsersError(this.errorMessage);
 }
 
-/////////////////////////// حالات تحميل المستخدمين////////////////////////
-class LoadingChatUsers extends ChatState {}
+class UserLoading extends ChatState {}
 
-class ChatUsersLoaded extends ChatState {
-  final List<ChatEntity> chat;
-  ChatUsersLoaded(this.chat);
+class UserLoaded extends ChatState {
+  final AuthUserEntites user;
+  UserLoaded(this.user);
 }
 
-class ChatUsersError extends ChatState {
+class UserError extends ChatState {
   final String errorMessage;
-  ChatUsersError(this.errorMessage);
+  UserError(this.errorMessage);
 }

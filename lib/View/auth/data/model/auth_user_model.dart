@@ -47,6 +47,7 @@ class AuthUserModel extends AuthUserEntites {
     );
   }
 
+  @override
   Map<String, dynamic> toJson() {
     return toMap();
   }

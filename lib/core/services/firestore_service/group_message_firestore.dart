@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:city_talks/core/error/exceptions.dart';
+import '../../error/exceptions.dart';
 import '../../../View/coumminty/data/model/group_message_model.dart';
 import '../database_service/group_message_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

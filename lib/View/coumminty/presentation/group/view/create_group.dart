@@ -1,4 +1,3 @@
-import 'add_member.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../group_cubit/group_cubit.dart';
@@ -9,7 +8,7 @@ import '../../../../../injection_container.dart';
 import '../../../domain/repo/group_repo.dart';
 
 class CreateGroupScreen extends StatefulWidget {
-  CreateGroupScreen({super.key});
+  const CreateGroupScreen({super.key});
 
   @override
   State<CreateGroupScreen> createState() => _CreateGroupScreenState();

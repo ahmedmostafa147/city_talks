@@ -1,5 +1,4 @@
 import '../../../View/auth/data/model/auth_user_model.dart';
-
 import '../../../View/coumminty/data/model/group_model.dart';
 
 abstract class GroupService {

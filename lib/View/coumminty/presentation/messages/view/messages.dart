@@ -1,4 +1,4 @@
-import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
+import '../../../domain/entities/chat_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +8,7 @@ import '../../../../auth/domain/entites/auth_user_entites.dart';
 import '../../widgets/chat_bubble.dart';
 import '../../widgets/chat_text_field.dart';
 import '../cubit/messages_cubit.dart';
+import '../widgets/no_chat_started.dart';
 
 class MessagesView extends StatelessWidget {
   final AuthUserEntites user;
@@ -22,6 +23,15 @@ class MessagesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentUserId = sl<FirebaseAuthService>().getCurrentUser()!.uid;
+
+    if (chatEntity == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(user.name),
+        ),
+        body: NoChatWidget(user: user),
+      );
+    }
 
     return BlocProvider(
       create: (context) => sl<MessagesCubit>()..loadMessages(chat: chatEntity!),
@@ -49,9 +59,7 @@ class MessagesView extends StatelessWidget {
                   if (state is MessagesLoaded) {}
                 },
                 builder: (context, state) {
-                  if (state is MessagesLoading) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (state is MessagesLoaded) {
+                  if (state is MessagesLoaded) {
                     final messages = state.messages;
                     if (messages.isEmpty) {
                       return const Center(
@@ -78,29 +86,25 @@ class MessagesView extends StatelessWidget {
                       ),
                     );
                   } else {
-                    return const Center(child: Text("No messages available."));
+                    return const Center(child: Text("Loading..."));
                   }
                 },
               ),
             ),
             const SizedBox(height: 10),
-            BlocBuilder<MessagesCubit, MessagesState>(
-              builder: (context, state) {
-                return Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: ChatInputWidget(
-                          onSendMessage: (message) {},
-                          onStartRecording: () {},
-                          onStopRecording: () {},
-                        ),
-                      ),
-                    ],
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ChatInputWidget(
+                      onSendMessage: (message) {},
+                      onStartRecording: () {},
+                      onStopRecording: () {},
+                    ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
           ],
         ),

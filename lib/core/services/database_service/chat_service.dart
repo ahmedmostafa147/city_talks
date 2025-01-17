@@ -1,4 +1,4 @@
-import 'package:city_talks/View/coumminty/data/model/chat_model.dart';
+import '../../../View/coumminty/data/model/chat_model.dart';
 
 import '../../../View/auth/data/model/auth_user_model.dart';
 

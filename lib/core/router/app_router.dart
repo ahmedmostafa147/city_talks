@@ -1,5 +1,5 @@
-import 'package:city_talks/View/coumminty/domain/entities/group_entity.dart';
-import 'package:city_talks/View/coumminty/presentation/widgets/group_messages/group_message.dart';
+import '../../View/coumminty/domain/entities/group_entity.dart';
+import '../../View/coumminty/presentation/widgets/group_messages/group_message.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -120,7 +120,6 @@ class AppRouter {
           final extra = state.extra;
 
           if (extra is Map<String, dynamic>) {
-            // الحالة الأولى: تم تمرير Map يحتوي على user و chatEntity
             final user = extra['user'] as AuthUserEntites;
             final chatEntity = extra['chatEntity'] as ChatEntity;
             return MessagesView(
@@ -128,23 +127,12 @@ class AppRouter {
               chatEntity: chatEntity,
             );
           } else if (extra is AuthUserEntites) {
-            // الحالة الثانية: تم تمرير user فقط
             final user = extra;
             return MessagesView(
               user: user,
-              chatEntity: ChatEntity(
-                chatId: createChatId(
-                    sl<FirebaseAuthService>().getCurrentUser()!.uid, user.uId),
-                participants: [
-                  user.uId,
-                  sl<FirebaseAuthService>().getCurrentUser()!.uid
-                ],
-                createdAt: DateTime.now(),
-                lastMessage: null
-              ),
+              chatEntity: null,
             );
           } else {
-            // حالة الخطأ: بيانات غير صالحة
             return Scaffold(
               body: Center(child: Text('Error: Invalid data')),
             );
@@ -156,7 +144,6 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as Map<String, String>;
 
-          // استخراج القيم من الـ Map
           final groupName = extra['name'];
           final groupDescription = extra['description'];
 

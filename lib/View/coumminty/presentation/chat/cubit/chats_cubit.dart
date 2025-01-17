@@ -3,7 +3,6 @@ import 'dart:developer';
 
 import '../../../domain/entities/chat_entity.dart';
 import '../../../domain/repo/comunity_repo.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
@@ -18,13 +17,15 @@ class ChatCubit extends Cubit<ChatState> {
   StreamSubscription? _usersStreamSubscription;
   List<AuthUserEntites> cachedChatUsers = [];
   bool _isClosed = false;
-  ChatCubit(
-    this.chatRepository,
-    this.firebaseAuthService,
-  ) : super(ChatInitial()) {
+
+  ChatCubit({
+    required this.chatRepository,
+    required this.firebaseAuthService,
+  }) : super(ChatInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
   }
 
+  // تحميل مستخدم معين
   Future<AuthUserEntites> loadUser(String userId) async {
     emit(UserLoading());
 
@@ -41,7 +42,8 @@ class ChatCubit extends Cubit<ChatState> {
     );
   }
 
-  Future loadUsersWithoutChat() async {
+  // تحميل المستخدمين الذين ليس لديهم محادثات
+  Future<void> loadUsersWithoutChat() async {
     if (_isClosed) return;
     emit(UsersLoading());
     _usersStreamSubscription?.cancel();
@@ -64,6 +66,7 @@ class ChatCubit extends Cubit<ChatState> {
     log("Users in Cubit: $users");
   }
 
+  // تحميل المحادثات
   Future<void> streamChatUsers() async {
     emit(LoadingChatUsers());
 
@@ -77,16 +80,26 @@ class ChatCubit extends Cubit<ChatState> {
 
         event.fold(
           (failure) => emit(ChatUsersError(failure.message)),
-          (chat) {
-            if (state != ChatUsersLoaded(chat)) {
-              emit(ChatUsersLoaded(chat));
-            }
+          (chat) async {
+            // تحميل بيانات المستخدمين للمحادثات
+            final users = await Future.wait(
+              chat.map((chatEntity) async {
+                final otherUserId = chatEntity.participants.firstWhere(
+                  (element) => element != currentUserId,
+                );
+                return await loadUser(otherUserId);
+              }),
+            );
+
+            cachedChatUsers = users;
+            emit(ChatUsersLoaded(chat));
           },
         );
       },
     );
   }
 
+  // إغلاق الكيوبت
   @override
   Future<void> close() {
     _isClosed = true;

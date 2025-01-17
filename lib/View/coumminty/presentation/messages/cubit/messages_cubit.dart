@@ -1,12 +1,9 @@
 import 'dart:async';
-import 'dart:developer';
 
-import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
-import 'package:flutter/material.dart';
+import '../../../domain/entities/chat_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
-import '../../../data/model/message_model.dart';
 import '../../../domain/entities/message_entity.dart';
 import '../../../domain/repo/comunity_repo.dart';
 
@@ -48,12 +45,13 @@ class MessagesCubit extends Cubit<MessagesState> {
     );
   }
 
-  Future<void> sendMessage(
-      {required MessageEntity messageEntity, required ChatEntity chat}) async {
+  Future<void> sendMessage({
+    required MessageEntity messageEntity,
+    required ChatEntity chat,
+  }) async {
     if (isClosed) return;
 
     _messages.insert(0, messageEntity);
-
     emit(MessagesLoaded(List.from(_messages)));
 
     final result =
@@ -65,7 +63,7 @@ class MessagesCubit extends Cubit<MessagesState> {
         emit(MessagesError(failure.message));
       },
       (r) {
-        emit(MessagesLoaded(List.from(_messages)));
+        // لا داعي لإصدار حالة جديدة
       },
     );
   }

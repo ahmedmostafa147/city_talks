@@ -1,6 +1,8 @@
 import 'dart:developer';
 
-import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
+import 'package:city_talks/core/error/exceptions.dart';
+
+import '../../domain/entities/chat_entity.dart';
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/backend/endpoints.dart';
@@ -26,23 +28,28 @@ class MessageRepoImpl extends MessageRepository {
     try {
       MessageModel sendMessages = MessageModel.fromEntity(message);
 
+      final chatId = createChatId(message.senderId, message.receiverId);
+
       await _chatService.createChatIfNotExists(
-        chatId: createChatId(message.senderId, message.receiverId),
+        chatId: chatId,
         chatPath: EndPoints.chats,
         participants: [message.senderId, message.receiverId],
       );
 
       await _messageService.sendMessage(
-        chatId: chat.chatId,
+        chatId: chatId,
         message: sendMessages,
         chatPath: EndPoints.chats,
         messagePath: EndPoints.messages,
       );
 
       return right(null);
-    } catch (e) {
-      log("Error in sendMessage: $e");
-      return left(ServerFailure("An error occurred while sending message."));
+    } on CustomException catch (e) {
+      log("CustomException in sendMessage: ${e.message}");
+      return left(ServerFailure(e.message));
+    } catch (e, stackTrace) {
+      log("Unexpected error in sendMessage: $e", stackTrace: stackTrace);
+      return left(ServerFailure("An unexpected error occurred."));
     }
   }
 

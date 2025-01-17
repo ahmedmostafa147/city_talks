@@ -1,6 +1,7 @@
 import 'dart:developer';
 
-import 'package:city_talks/core/error/exceptions.dart';
+import '../../../View/coumminty/data/model/message_model.dart';
+import '../../error/exceptions.dart';
 
 import '../../../View/coumminty/data/model/chat_model.dart';
 import '../database_service/chat_service.dart';
@@ -73,9 +74,17 @@ class ChatFirestore implements ChatService {
         .where('participants', arrayContains: uid)
         .snapshots()
         .map((chatSnapshot) {
-      return chatSnapshot.docs
-          .map((doc) => ChatModel.fromJson(doc.data()))
-          .toList();
+      return chatSnapshot.docs.map((doc) {
+        final data = doc.data();
+        return ChatModel(
+          chatId: doc.id, // استخدام document ID كـ chatId
+          participants: List<String>.from(data['participants'] ?? []),
+          createdAt: (data['createdAt'] as Timestamp).toDate(),
+          lastMessage: data['lastMessage'] != null
+              ? MessageModel.fromJson(data['lastMessage'])
+              : null,
+        );
+      }).toList();
     });
   }
 
@@ -85,7 +94,8 @@ class ChatFirestore implements ChatService {
     required String chatPath,
     required List<String> participants,
   }) async {
-    await _firestore.collection(chatPath).doc(chatId).set({
+    final chatDoc = _firestore.collection(chatPath).doc(chatId);
+    await chatDoc.set({
       'participants': participants,
       'createdAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));

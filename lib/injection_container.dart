@@ -1,33 +1,33 @@
-import 'View/coumminty/data/repos/group_messages_repo.dart';
-import 'View/coumminty/domain/repo/group_repo.dart';
-import 'View/coumminty/presentation/group/group_cubit/group_cubit.dart';
-import 'View/coumminty/data/repos/group_repo_impl.dart';
-import 'View/coumminty/data/repos/message_repo_impl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'View/auth/data/repos/auth_repo_impl.dart';
+import 'View/auth/domain/repo/auth_repo.dart';
 import 'View/auth/presentation/login/cubit/login_cubit.dart';
+import 'View/coumminty/data/repos/chat_repo_impl.dart';
+import 'View/coumminty/data/repos/group_messages_repo.dart';
+import 'View/coumminty/data/repos/group_repo_impl.dart';
+import 'View/coumminty/data/repos/message_repo_impl.dart';
 import 'View/coumminty/domain/repo/comunity_repo.dart';
+import 'View/coumminty/domain/repo/group_repo.dart';
+import 'View/coumminty/presentation/chat/cubit/chats_cubit.dart';
+import 'View/coumminty/presentation/group/group_cubit/group_cubit.dart';
 import 'View/coumminty/presentation/group/message_group_cubit/group_messages_cubit.dart';
 import 'View/coumminty/presentation/messages/cubit/messages_cubit.dart';
-import 'View/coumminty/presentation/chat/cubit/chats_cubit.dart';
+import 'core/lang/language_cubit.dart';
+import 'core/services/database_service/chat_service.dart';
 import 'core/services/database_service/group_message_service.dart';
 import 'core/services/database_service/group_service.dart';
+import 'core/services/database_service/message_service.dart';
 import 'core/services/firebase_auth_service.dart';
 import 'core/services/firestore_service/chat_firestore.dart';
+import 'core/services/firestore_service/group_firestore.dart';
 import 'core/services/firestore_service/group_message_firestore.dart';
 import 'core/services/firestore_service/message_firestore.dart';
 import 'core/services/language_cache.dart';
 import 'core/theme/cubit/theme_cubit.dart';
-import 'core/lang/language_cubit.dart';
-import 'View/auth/data/repos/auth_repo_impl.dart';
-import 'View/auth/domain/repo/auth_repo.dart';
-import 'View/coumminty/data/repos/chat_repo_impl.dart';
-import 'core/services/database_service/chat_service.dart';
-import 'core/services/database_service/message_service.dart';
-
-import 'core/services/firestore_service/group_firestore.dart';
 
 final sl = GetIt.instance;
 
@@ -70,8 +70,8 @@ Future<void> init() async {
   sl.registerFactory(() => LoginCubit(sl<AuthRepo>()));
 
   sl.registerLazySingleton(() => ChatCubit(
-        sl<ChatRepository>(),
-        sl<FirebaseAuthService>(),
+        chatRepository: sl<ChatRepository>(),
+        firebaseAuthService: sl<FirebaseAuthService>(),
       ));
 
   sl.registerLazySingleton(() => MessagesCubit(

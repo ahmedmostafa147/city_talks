@@ -1,4 +1,4 @@
-import 'package:city_talks/View/coumminty/domain/entities/group_message_entity.dart';
+import '../../../domain/entities/group_message_entity.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';

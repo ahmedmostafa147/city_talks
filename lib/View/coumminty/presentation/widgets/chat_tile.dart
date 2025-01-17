@@ -3,15 +3,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/functions.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
+import '../../domain/entities/chat_entity.dart';
 
 class ChatTile extends StatelessWidget {
   const ChatTile({
     super.key,
     this.onTap,
     required this.user,
+    this.chatEntity,
   });
 
   final AuthUserEntites user;
+  final ChatEntity? chatEntity;
   final void Function()? onTap;
 
   @override
@@ -27,9 +30,9 @@ class ChatTile extends StatelessWidget {
       contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       subtitle: Text(
-        user.lastMessage != null
-            ? user.lastMessage!.content
-            : 'No messages yet',
+        chatEntity?.lastMessage != null
+            ? chatEntity!.lastMessage!.content
+            : 'No messages yet.',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -38,29 +41,14 @@ class ChatTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            user.lastMessage != null
-                ? formatMessageTime(user.lastMessage!.timestamp)
+            chatEntity?.lastMessage != null
+                ? formatMessageTime(chatEntity!.lastMessage!.timestamp)
                 : '',
             style: TextStyle(
               fontSize: 12.sp,
               color: Colors.grey,
             ),
           ),
-          if (user.unreadCounter != null && user.unreadCounter! > 0)
-            Container(
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.blue,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                user.unreadCounter.toString(),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.sp,
-                ),
-              ),
-            ),
         ],
       ),
     );

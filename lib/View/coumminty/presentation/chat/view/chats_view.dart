@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';
-import '../../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../domain/repo/comunity_repo.dart';
 import '../../widgets/chat_tile.dart';
 import '../cubit/chats_cubit.dart';
 
@@ -13,7 +14,10 @@ class ChatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl<ChatCubit>()..streamChatUsers(),
+      create: (context) => ChatCubit(
+        chatRepository: sl<ChatRepository>(),
+        firebaseAuthService: sl<FirebaseAuthService>(),
+      )..streamChatUsers(),
       child: Scaffold(
         appBar: AppBar(
           title: const Text("Chats"),
@@ -30,35 +34,16 @@ class ChatsView extends StatelessWidget {
                 itemCount: chat.length,
                 itemBuilder: (context, index) {
                   final chatEntity = chat[index];
-                  final otherUserId = chatEntity.participants.firstWhere(
-                    (element) =>
-                        element != context.read<ChatCubit>().currentUserId,
-                  );
+                  final user = context.read<ChatCubit>().cachedChatUsers[index];
 
-                  return FutureBuilder<AuthUserEntites>(
-                    future: sl<ChatCubit>().loadUser(otherUserId),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return CircularProgressIndicator();
-                      }
-
-                      if (snapshot.hasError) {
-                        return Text('Error: ${snapshot.error}');
-                      }
-
-                      final user = snapshot.data!;
-
-                      return ChatTile(
-                        user: user,
-                        onTap: () {
-                          final user = snapshot.data!;
-
-                          context.push('/messagesView', extra: {
-                            'user': user,
-                            'chatEntity': chatEntity,
-                          });
-                        },
-                      );
+                  return ChatTile(
+                    user: user,
+                    chatEntity: chatEntity,
+                    onTap: () {
+                      context.push('/messagesView', extra: {
+                        'user': user,
+                        'chatEntity': chatEntity,
+                      });
                     },
                   );
                 },
@@ -66,23 +51,7 @@ class ChatsView extends StatelessWidget {
             } else if (state is ChatUsersError) {
               return Center(child: Text(state.errorMessage));
             } else {
-              final cubit = context.read<ChatCubit>();
-              if (cubit.cachedChatUsers.isNotEmpty) {
-                return ListView.builder(
-                  itemCount: cubit.cachedChatUsers.length,
-                  itemBuilder: (context, index) {
-                    final user = cubit.cachedChatUsers[index];
-                    return ChatTile(
-                      user: user,
-                      onTap: () {
-                        context.push('/messagesView', extra: user);
-                      },
-                    );
-                  },
-                );
-              } else {
-                return const Center(child: CircularProgressIndicator());
-              }
+              return const Center(child: CircularProgressIndicator());
             }
           },
         ),

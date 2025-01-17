@@ -1,10 +1,7 @@
-import 'dart:convert';
 import 'dart:developer';
 
-import 'package:city_talks/View/coumminty/data/model/chat_model.dart';
-import 'package:city_talks/View/coumminty/domain/entities/chat_entity.dart';
+import '../../domain/entities/chat_entity.dart';
 import 'package:dartz/dartz.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/backend/endpoints.dart';
 import '../../../../core/error/exceptions.dart';

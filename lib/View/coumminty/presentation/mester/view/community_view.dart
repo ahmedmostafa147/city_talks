@@ -4,7 +4,6 @@ import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 import '../../chat/widgets/all_user_available_view.dart';
 import '../../chat/view/chats_view.dart';
-import '../../group/view/create_group.dart';
 import 'package:flutter/material.dart';
 
 import '../../group/view/group_view.dart';

@@ -1,13 +1,10 @@
-import 'dart:developer';
 
-import 'package:city_talks/View/coumminty/domain/entities/group_entity.dart';
-import 'package:city_talks/View/coumminty/domain/entities/group_message_entity.dart';
-import 'package:city_talks/View/coumminty/presentation/widgets/group_messages/group_header.dart';
+import '../../../domain/entities/group_entity.dart';
+import 'group_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
-import '../../../../../core/theme/app_colors.dart';
 import '../../../../../injection_container.dart';
 import '../../group/message_group_cubit/group_messages_cubit.dart';
 import 'group_text_field_message.dart';
