@@ -1,3 +1,5 @@
+import 'package:city_talks/View/coumminty/presentation/group/view/group_view.dart';
+
 import '../../View/coumminty/domain/entities/group_entity.dart';
 import '../../View/coumminty/presentation/group/view/select_member/select_members_screen.dart';
 import '../../View/coumminty/presentation/widgets/group_messages/group_message.dart';
@@ -43,7 +45,8 @@ class AppRouter {
   static const String chatView = "/chatView";
   static const String createGroupScreen = "/createGroupScreen";
   static const String selectMembersScreen = "/selectMembersScreen";
-  static const String groupMessageScreen = "/groupMessageScreen";
+  static const String groupView = "/groupView";
+  static const String groupMessageView = "/groupMessageView";
 
   // GoRouter configuration
   static final GoRouter router = GoRouter(
@@ -157,10 +160,12 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: groupMessageScreen,
+        path: groupMessageView,
         builder: (context, state) {
           final groupEntity = state.extra as GroupEntity;
-          return GroupMessageView(groupEntity: groupEntity);
+          return GroupMessageView(
+            groupEntity: groupEntity,
+          );
         },
       ),
     ],

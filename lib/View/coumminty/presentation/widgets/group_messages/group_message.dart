@@ -1,5 +1,7 @@
+import 'package:city_talks/View/coumminty/domain/repo/comunity_repo.dart';
 
 import '../../../domain/entities/group_entity.dart';
+import '../../../domain/repo/group_repo.dart';
 import 'group_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,8 +21,11 @@ class GroupMessageView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
-        final cubit = sl<GroupMessagesCubit>();
-        cubit.getGroupMessages(groupEntity.id);
+        final cubit = GroupMessagesCubit(
+          groupMessages: sl<GroupMessageRepo>(),
+          firebaseAuthService: sl<FirebaseAuthService>(),
+        )..getGroupMessages(groupEntity.id);
+
         return cubit;
       },
       child: _GroupMessageContent(groupEntity: groupEntity),

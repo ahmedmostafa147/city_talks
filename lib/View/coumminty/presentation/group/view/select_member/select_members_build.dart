@@ -27,7 +27,6 @@ class _SelectMembersBuildState extends State<SelectMembersBuild> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Select Members"),
-        backgroundColor: AppColors.primary,
       ),
       body: BlocBuilder<GroupCubit, GroupState>(
         builder: (context, state) {

@@ -1,3 +1,4 @@
+import 'package:city_talks/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import '../../../../../../Core/theme/app_colors.dart';
 import '../../../../../auth/data/model/auth_user_model.dart';
@@ -16,21 +17,23 @@ class UserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.lightSurfaceBackground,
+      color: isSelected ? theme.primaryColor : theme.colorScheme.surface,
       child: ListTile(
         leading: CircleAvatar(
           backgroundImage: NetworkImage(user.imageUrl ?? ""),
           radius: 25,
           child: user.imageUrl == null ? const Icon(Icons.person) : null,
         ),
-        title: Text(user.name),
-        subtitle: Text(user.email),
+        title: Text(user.name, style: AppTextStyles.bodyLarge()),
+        subtitle: Text(user.email, style: AppTextStyles.bodySmall()),
         trailing: Checkbox(
           value: isSelected,
           onChanged: (value) => onSelected(value ?? false),
-          activeColor: AppColors.primary,
+          activeColor: theme.primaryColor,
         ),
         onTap: () => onSelected(!isSelected),
       ),
@@ -45,6 +48,8 @@ class CreateGroupButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: SizedBox(
@@ -52,19 +57,13 @@ class CreateGroupButton extends StatelessWidget {
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            backgroundColor: AppColors.primary,
+            backgroundColor: theme.primaryColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
           ),
           onPressed: onPressed,
-          child: const Text(
-            "Create Group",
-            style: TextStyle(
-              fontSize: 18,
-              color: AppColors.white,
-            ),
-          ),
+          child: Text("Create Group", style: AppTextStyles.h1()),
         ),
       ),
     );

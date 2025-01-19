@@ -42,81 +42,52 @@ class _CustomAppBarChatViewState extends State<CustomAppBarChatView> {
         theme.brightness == Brightness.dark; // التحقق من الوضع الداكن
 
     return AppBar(
+      backgroundColor: AppColors.primary,
       title: _isSearching
           ? TextField(
               controller: _searchController,
               autofocus: true, // التركيز التلقائي على حقل البحث
               decoration: InputDecoration(
                 hintText: 'Search...',
-                hintStyle: TextStyle(
-                  color: isDarkMode
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                  fontSize: 18.sp,
-                ),
+
                 border: InputBorder.none, // إزالة الحدود
                 filled: true,
-                fillColor: isDarkMode
-                    ? AppColors.darkSurfaceBackground
-                    : AppColors.lightSurfaceBackground,
+
                 contentPadding:
                     EdgeInsets.symmetric(vertical: 10.h, horizontal: 15.w),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: isDarkMode
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
                 ),
                 suffixIcon: IconButton(
                   icon: Icon(
                     Icons.close,
-                    color: isDarkMode
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
                   ),
-                  onPressed: _stopSearch, // إيقاف البحث
+                  onPressed: _stopSearch,
                 ),
               ),
-              style: TextStyle(
-                color: isDarkMode
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
-                fontSize: 18.sp,
-              ),
-              onSubmitted: (query) {
-                // عند إدخال نص البحث
-                print("Search query: $query");
-              },
+
+              onSubmitted: (query) {},
             )
           : Text(
               widget.title,
-              style: AppTextStyles.h1().copyWith(
-                fontSize: 30.sp,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
-                color: isDarkMode
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
-              ),
+              style: AppTextStyles.h2().copyWith(
+                  fontSize: 30.sp,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 2,
+                  fontFamily: AppTextStyles.cairo),
             ),
       actions: [
-        if (!_isSearching) // إظهار الأيقونات الأخرى فقط في الوضع العادي
+        if (!_isSearching)
           IconButton(
             icon: Icon(
               Icons.search,
-              color: isDarkMode
-                  ? AppColors.darkTextPrimary
-                  : AppColors.lightTextPrimary,
             ),
             onPressed: _startSearch, // بدء البحث
           ),
-        if (!_isSearching) // إظهار الأيقونات الأخرى فقط في الوضع العادي
+        if (!_isSearching)
           IconButton(
             icon: Icon(
               Icons.camera_alt_outlined,
-              color: isDarkMode
-                  ? AppColors.darkTextPrimary
-                  : AppColors.lightTextPrimary,
             ),
             onPressed: () {},
           ),
@@ -124,16 +95,10 @@ class _CustomAppBarChatViewState extends State<CustomAppBarChatView> {
           IconButton(
             icon: Icon(
               Icons.more_vert,
-              color: isDarkMode
-                  ? AppColors.darkTextPrimary
-                  : AppColors.lightTextPrimary,
             ),
             onPressed: () {},
           ),
       ],
-      backgroundColor: isDarkMode
-          ? AppColors.darkBackground
-          : AppColors.lightBackground, // لون خلفية AppBar
     );
   }
 

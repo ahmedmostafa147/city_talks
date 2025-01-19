@@ -21,7 +21,7 @@ class GroupBodyView extends StatelessWidget {
             group: group,
             onTap: () {
               if (group.id.isNotEmpty) {
-                GoRouter.of(context).push('/groupMessageScreen', extra: group);
+                GoRouter.of(context).push('/groupMessageView', extra: group);
               }
             },
           );
