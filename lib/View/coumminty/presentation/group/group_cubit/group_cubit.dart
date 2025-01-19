@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../domain/repo/group_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,6 +7,7 @@ import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../auth/data/model/auth_user_model.dart';
 import '../../../domain/entities/group_entity.dart';
 import '../../../domain/entities/group_message_entity.dart';
+import 'package:meta/meta.dart';
 
 part 'group_state.dart';
 
@@ -12,6 +15,9 @@ class GroupCubit extends Cubit<GroupState> {
   final GroupRepo groupRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
+  StreamSubscription? _groupStreamSubscription;
+  bool _isClosed = false;
+
   GroupCubit(this.groupRepository, this.firebaseAuthService)
       : super(GroupInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
@@ -51,7 +57,9 @@ class GroupCubit extends Cubit<GroupState> {
   }
 
   Future<void> loadGroups() async {
+    if (_isClosed) return;
     emit(GroupLoading());
+    _groupStreamSubscription?.cancel();
 
     try {
       final groups = await groupRepository.getGroups(userId: currentUserId);
@@ -72,6 +80,8 @@ class GroupCubit extends Cubit<GroupState> {
     emit(GroupLoading());
 
     try {
+      _groupStreamSubscription?.cancel();
+
       final usersNotInGroup = await groupRepository.loadUsersNotInThisGroup(
         groupId: groupId,
       );
@@ -104,5 +114,12 @@ class GroupCubit extends Cubit<GroupState> {
     } catch (e) {
       emit(GroupError('Failed to add member to group: $e'));
     }
+  }
+
+  @override
+  Future<void> close() {
+    _isClosed = true;
+    _groupStreamSubscription?.cancel();
+    return super.close();
   }
 }

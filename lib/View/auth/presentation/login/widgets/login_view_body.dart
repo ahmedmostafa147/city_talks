@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../widget/custom_material_button.dart';
+import '../../widgets/custom__auth_material_button.dart';
 import '../../widgets/custom_button_auth.dart';
 import '../../widgets/custom_logo_auth.dart';
 import '../../widgets/text_form_field.dart';
@@ -99,7 +99,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
               SizedBox(height: 20.h),
               OrDivider(),
               SizedBox(height: 20.h),
-              CustomMaterialButton(
+              CustomAuthMaterialButton(
                 buttonText: "Sign in with Google",
                 onPressed: () {
                   context.read<LoginCubit>().loginWithGoogle();
@@ -108,14 +108,14 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                 iconColor: Colors.red,
               ),
               SizedBox(height: 16.h),
-              CustomMaterialButton(
+              CustomAuthMaterialButton(
                 buttonText: "Sign in with Apple",
                 onPressed: () {},
                 icon: Icons.apple,
                 iconColor: Colors.blueGrey,
               ),
               SizedBox(height: 16.h),
-              CustomMaterialButton(
+              CustomAuthMaterialButton(
                 buttonText: "Sign in with Facebook",
                 onPressed: () {
                   context.read<LoginCubit>().loginWithFacebook();

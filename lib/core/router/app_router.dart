@@ -1,4 +1,5 @@
 import '../../View/coumminty/domain/entities/group_entity.dart';
+import '../../View/coumminty/presentation/group/view/select_member/select_members_screen.dart';
 import '../../View/coumminty/presentation/widgets/group_messages/group_message.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -14,15 +15,12 @@ import '../../View/auth/domain/entites/auth_user_entites.dart';
 import '../../View/auth/presentation/login/view/login.dart';
 import '../../View/auth/presentation/register/view/register.dart';
 import '../../View/coumminty/domain/entities/chat_entity.dart';
-import '../../View/coumminty/presentation/chat/widgets/all_user_available_view.dart';
+import '../../View/coumminty/presentation/users/view/all_user_available_view.dart';
 import '../../View/coumminty/presentation/chat/view/chats_view.dart';
-import '../../View/coumminty/presentation/group/view/add_member.dart';
-import '../../View/coumminty/presentation/group/view/create_group.dart';
+import '../../View/coumminty/presentation/group/widgets/create_group.dart';
 import '../../View/coumminty/presentation/mester/view/community_view.dart';
-import '../../View/coumminty/presentation/messages/view/messages.dart';
-import '../../injection_container.dart';
+import '../../View/coumminty/presentation/chat/messages/view/messages.dart';
 import '../../widget/bottom_navigation_bar.dart';
-import '../services/firebase_auth_service.dart';
 import '../utils/functions.dart';
 
 class AppRouter {
@@ -103,7 +101,7 @@ class AppRouter {
       ),
       GoRoute(
         path: chat,
-        builder: (context, state) => ChatsView(),
+        builder: (context, state) => ChatView(),
       ),
       GoRoute(
         path: allUserAvailable,

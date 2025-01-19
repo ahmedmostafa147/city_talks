@@ -1,93 +1,87 @@
-import '../../../../../core/utils/constants/images.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
-
-import '../../chat/widgets/all_user_available_view.dart';
-import '../../chat/view/chats_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../users/view/all_user_available_view.dart';
+import '../../chat/view/chats_view.dart';
 import '../../group/view/group_view.dart';
+import '../../../../../core/utils/constants/images.dart';
 
 class CommunityView extends StatefulWidget {
-  const CommunityView({
-    super.key,
-  });
+  const CommunityView({super.key});
 
   @override
   State<CommunityView> createState() => _CommunityViewState();
 }
 
 class _CommunityViewState extends State<CommunityView> {
-  PersistentTabController? _controller;
+  int _selectedIndex = 0; // الفهرس الحالي للشاشة المحددة
+  final PageController _pageController =
+      PageController(initialPage: 0); // PageController لإدارة PageView
 
-  final TextEditingController _searchController = TextEditingController();
+  // قائمة الشاشات
+  final List<Widget> _screens = [
+    const ChatView(),
+    const GroupView(),
+    const AllUserAvailableView(),
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = PersistentTabController(initialIndex: 0);
-  }
+  // قائمة عناصر BottomNavigationBar
+  final List<BottomNavigationBarItem> _navBarItems = [
+    BottomNavigationBarItem(
+      icon: ImageIcon(
+        AssetImage(Assets.imagesMessages),
+      ),
+      label: "Chats",
+    ),
+    BottomNavigationBarItem(
+      icon: ImageIcon(
+        AssetImage(Assets.imagesPeople),
+      ),
+      label: "Groups",
+    ),
+    BottomNavigationBarItem(
+      icon: ImageIcon(
+        AssetImage(Assets.imagesCircleUser),
+      ),
+      label: "People",
+    ),
+  ];
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _pageController.dispose(); // التخلص من PageController
     super.dispose();
   }
 
-  List<Widget> _buildScreens() =>
-      [ChatsView(), GroupView(), AllUserAvailableView()];
-
-  List<PersistentBottomNavBarItem> _navBarsItems() => [
-        PersistentBottomNavBarItem(
-          textStyle: TextStyle(
-              fontSize: 12.sp, fontFamily: "Mano", fontWeight: FontWeight.w600),
-          title: "Chat",
-          icon: ImageIcon(
-            AssetImage(
-              Assets.imagesMessages,
-            ),
-          ),
-          activeColorPrimary: Colors.teal,
-          inactiveColorPrimary: Colors.grey,
-        ),
-        PersistentBottomNavBarItem(
-          textStyle: TextStyle(
-              fontSize: 12.sp, fontFamily: "Mano", fontWeight: FontWeight.w600),
-          title: "Groups",
-          icon: ImageIcon(
-            AssetImage(Assets.imagesPeople),
-          ),
-          activeColorPrimary: Colors.teal,
-          inactiveColorPrimary: Colors.grey,
-        ),
-        PersistentBottomNavBarItem(
-          textStyle: TextStyle(
-              fontSize: 12.sp, fontFamily: "Mano", fontWeight: FontWeight.w600),
-          title: "People",
-          icon: ImageIcon(
-            AssetImage(Assets.imagesCircleUser),
-          ),
-          activeColorPrimary: Colors.teal,
-          inactiveColorPrimary: Colors.grey,
-        ),
-      ];
-
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-        onWillPop: () async {
-          Navigator.pop(context);
-          return true;
+    return Scaffold(
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (index) {
+          setState(() {
+            _selectedIndex = index; // تحديث الفهرس عند التمرير
+          });
         },
-        child: PersistentTabView(
-          context,
-          controller: _controller,
-          screens: _buildScreens(),
-          items: _navBarsItems(),
-          navBarHeight: 60.h,
-          bottomScreenMargin: 60.h,
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          navBarStyle: NavBarStyle.style9,
-        ));
+        children: _screens, // عرض الشاشات
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex, // الفهرس الحالي
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index; // تحديث الفهرس عند النقر
+            _pageController.animateToPage(
+              index,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+            ); // التمرير إلى الصفحة المقابلة
+          });
+        },
+        items: _navBarItems,
+        selectedItemColor: Colors.teal, // لون العنصر المحدد
+        unselectedItemColor: Colors.grey, // لون العناصر غير المحددة
+        showUnselectedLabels: true, // إظهار تسميات العناصر غير المحددة
+      ),
+    );
   }
 }

@@ -1,48 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../core/theme/app_text_styles.dart';
 
 class CustomMaterialButton extends StatelessWidget {
-  final String buttonText;
-  final VoidCallback? onPressed;
-  final IconData? icon;
-  final Color? iconColor;
+  final String text;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  final Color? textColor;
+  final double? elevation;
+  final double? borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final bool isFullWidth;
+  final bool isDisabled;
+  final Widget? icon;
 
   const CustomMaterialButton({
     super.key,
-    required this.buttonText,
-    this.onPressed,
+    required this.text,
+    required this.onPressed,
+    this.backgroundColor,
+    this.textColor,
+    this.elevation,
+    this.borderRadius,
+    this.padding,
+    this.isFullWidth = false,
+    this.isDisabled = false,
     this.icon,
-    this.iconColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      style: TextButton.styleFrom(
-        elevation: 10,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(
-            color: Theme.of(context).primaryColor,
-            width: 2,
-          ),
-        ),
+    return MaterialButton(
+      onPressed: isDisabled ? null : onPressed,
+      color: backgroundColor ?? Theme.of(context).primaryColor,
+      elevation: elevation ?? 4.0,
+      padding:
+          padding ?? const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(borderRadius ?? 8.0),
       ),
-      onPressed: onPressed,
-      child: ListTile(
-        visualDensity: VisualDensity(vertical: VisualDensity.minimumDensity),
-        leading: Icon(
-          size: 30,
-          icon,
-          color: iconColor,
-        ),
-        title: Text(buttonText,
-            style: AppTextStyles.bodyLarge().copyWith(
-                fontSize: 16.sp,
-                letterSpacing: 1.5,
-                fontFamily: AppTextStyles.play)),
+      minWidth: isFullWidth ? double.infinity : null,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (icon != null) icon!,
+          if (icon != null) const SizedBox(width: 8),
+          Text(
+            text,
+            style: TextStyle(
+              color: textColor ?? Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

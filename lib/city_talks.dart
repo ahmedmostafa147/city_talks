@@ -21,10 +21,10 @@ class CityTalks extends StatelessWidget {
         return MultiBlocProvider(
           providers: [
             BlocProvider(
-              create: (_) => di.sl<ThemeCubit>(),
+              create: (_) => ThemeCubit(di.sl<AppCache>()),
             ),
             BlocProvider(
-              create: (_) => di.sl<LanguageCubit>(),
+              create: (_) => LanguageCubit(di.sl<AppCache>()),
             ),
           ],
           child: const AppWrapper(),
@@ -47,7 +47,7 @@ class AppWrapper extends StatelessWidget {
           final languageCode = appCache.getLanguage();
           return MaterialApp.router(
             debugShowCheckedModeBanner: false,
-            title: 'Smart Tourism',
+            title: 'City Talks',
             localizationsDelegates: context.localizationDelegates,
             supportedLocales: context.supportedLocales,
             locale: Locale(languageCode),

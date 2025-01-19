@@ -5,6 +5,7 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../../../../../widget/failure_snack_bar.dart';
 import '../../../../../widget/loading_widget.dart';
+import '../../../../../widget/progress_hub_wrapper.dart';
 import '../../../../../widget/success_snack_bar.dart';
 import '../cubit/login_cubit.dart';
 import 'login_view_body.dart';
@@ -16,6 +17,7 @@ class LoginBlocConsumerBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<LoginCubit, LoginState>(
       listener: (context, state) {
+        
         if (state is LoginFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             FailureSnackBar(
@@ -37,10 +39,8 @@ class LoginBlocConsumerBody extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return ModalProgressHUD(
-          opacity: 0,
-          progressIndicator: LoadingWidget(),
-          inAsyncCall: state is LoginLoading ? true : false,
+        return ProgressHUDWrapper(
+          inAsyncCall: state is LoginLoading,
           child: LoginViewBody(),
         );
       },

@@ -1,5 +1,8 @@
-import 'dart:developer';
+import 'package:city_talks/View/coumminty/domain/repo/group_repo.dart';
+import 'package:city_talks/View/coumminty/presentation/group/widgets/group_view_consumer.dart';
 
+import '../../../../../core/services/firebase_auth_service.dart';
+import '../../chat/widgets/custom_appbar_chat_view.dart';
 import '../group_cubit/group_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,58 +16,16 @@ class GroupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-        create: (context) => sl<GroupCubit>()..loadGroups(),
+        create: (context) => GroupCubit(
+              sl<GroupRepo>(),
+              sl<FirebaseAuthService>(),
+            )..loadGroups(),
         child: Scaffold(
-          appBar: AppBar(
-            title: const Text("Groups"),
-          ),
-          body: BlocBuilder<GroupCubit, GroupState>(
-            builder: (context, state) {
-              if (state is GroupLoading) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (state is GroupError) {
-                return Center(
-                  child: Text(
-                    "Error: ${state.message}",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      color: Colors.red,
-                    ),
-                  ),
-                );
-              } else if (state is GroupsLoaded) {
-                final groups = state.groups;
-                if (groups.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      "No groups available",
-                    ),
-                  );
-                }
-                return ListView.builder(
-                  itemCount: groups.length,
-                  itemBuilder: (context, index) {
-                    final group = groups[index];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        child: Text(group.name[0].toUpperCase()),
-                      ),
-                      title: Text(group.name),
-                      subtitle: Text(group.description),
-                      onTap: () {
-                        if (group.id.isNotEmpty) {
-                          GoRouter.of(context)
-                              .push('/groupMessageScreen', extra: group);
-                        } else {
-                          log('Group ID is empty');
-                        }
-                      },
-                    );
-                  },
-                );
-              }
-              return const SizedBox.shrink();
-            },
+          appBar: CustomAppBarChatView(title: 'Groups'),
+          body: Column(
+            children: [
+              Expanded(child: GroupViewConsumer()),
+            ],
           ),
           floatingActionButton: FloatingActionButton(
             heroTag: "btn1",

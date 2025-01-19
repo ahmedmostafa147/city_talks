@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -20,45 +19,33 @@ class ChatInputWidget extends StatefulWidget {
   });
 
   @override
-  _ChatInputWidgetState createState() => _ChatInputWidgetState();
+  State<ChatInputWidget> createState() => _ChatInputWidgetState();
 }
 
 class _ChatInputWidgetState extends State<ChatInputWidget> {
   final TextEditingController _messageController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
   bool _isRecording = false;
   bool _isEmojiVisible = false;
-  final FocusNode _focusNode = FocusNode();
-  bool _isSending = false;
 
-  void _sendMessage() async {
-    if (_isSending) return;
-
+  void _sendMessage() {
     final messageContent = _messageController.text.trim();
     if (messageContent.isNotEmpty) {
-      setState(() {
-        _isSending = true;
-      });
-
       widget.onSendMessage(messageContent);
       _messageController.clear();
-
-      await Future.delayed(Duration(milliseconds: 500)); // debounce
-
-      setState(() {
-        _isSending = false;
-      });
     }
   }
 
-  void _toggleRecording() {
+  void _toggleEmojiKeyboard() {
     setState(() {
-      _isRecording = !_isRecording;
+      _isEmojiVisible = !_isEmojiVisible;
+      if (_isEmojiVisible) {
+        _focusNode.unfocus();
+      } else {
+        _focusNode.requestFocus();
+      }
     });
-    if (_isRecording) {
-      widget.onStartRecording();
-    } else {
-      widget.onStopRecording();
-    }
   }
 
   void _attachFile() async {
@@ -81,17 +68,6 @@ class _ChatInputWidgetState extends State<ChatInputWidget> {
     }
   }
 
-  void _toggleEmojiKeyboard() {
-    setState(() {
-      _isEmojiVisible = !_isEmojiVisible;
-      if (_isEmojiVisible) {
-        _focusNode.unfocus();
-      } else {
-        _focusNode.requestFocus();
-      }
-    });
-  }
-
   @override
   void initState() {
     super.initState();
@@ -102,72 +78,70 @@ class _ChatInputWidgetState extends State<ChatInputWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isTyping = _messageController.text.trim().isNotEmpty;
+
     return Column(
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(50),
+            borderRadius: BorderRadius.circular(25),
+            color: Theme.of(context).colorScheme.surface,
           ),
           child: Row(
             children: [
-              IconButton(
-                icon: const Icon(Icons.emoji_emotions_outlined),
-                onPressed: _toggleEmojiKeyboard,
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-              ),
+              if (!isTyping)
+                IconButton(
+                  icon: const Icon(Icons.emoji_emotions_outlined),
+                  onPressed: _toggleEmojiKeyboard,
+                ),
+              if (!isTyping)
+                IconButton(
+                  icon: const Icon(Icons.attach_file),
+                  onPressed: _attachFile,
+                ),
+              if (!isTyping)
+                IconButton(
+                  icon: const Icon(Icons.camera_alt),
+                  onPressed: _openCamera,
+                ),
               Expanded(
                 child: TextField(
                   controller: _messageController,
                   focusNode: _focusNode,
-                  decoration: InputDecoration(
-                    hintText: 'Type a message',
+                  decoration: const InputDecoration(
+                    hintText: 'اكتب رسالة...',
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8),
                   ),
                 ),
               ),
-              IconButton(
-                onPressed: _attachFile,
-                icon: Icon(Icons.attach_file),
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-              ),
-              IconButton(
-                onPressed: _openCamera,
-                icon: Icon(Icons.camera_alt),
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-              ),
-              _messageController.text.isEmpty
-                  ? Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.green,
-                      ),
-                      child: IconButton(
-                        icon: Icon(
-                          _isRecording ? Icons.stop : Icons.mic,
-                          color: Colors.white,
-                        ),
-                        onPressed: _toggleRecording,
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                      ),
-                    )
-                  : IconButton(
+              isTyping
+                  ? IconButton(
                       icon: const Icon(Icons.send, color: Colors.green),
                       onPressed: _sendMessage,
-                      splashColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
+                    )
+                  : IconButton(
+                      icon: Icon(
+                        _isRecording ? Icons.stop : Icons.mic,
+                        color: Colors.red,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isRecording = !_isRecording;
+                        });
+                        if (_isRecording) {
+                          widget.onStartRecording();
+                        } else {
+                          widget.onStopRecording();
+                        }
+                      },
                     ),
             ],
           ),
         ),
         if (_isEmojiVisible)
           SizedBox(
-            height: 250.h,
+            height: 250,
             child: EmojiPicker(
               onEmojiSelected: (category, emoji) {
                 _messageController.text += emoji.emoji;

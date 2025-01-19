@@ -5,11 +5,15 @@ class ChatEntity {
   final List<String> participants;
   final DateTime createdAt;
   final MessageEntity? lastMessage;
+  final DateTime? updatedAt;
 
   ChatEntity({
     required this.chatId,
     required this.participants,
     required this.createdAt,
-    required this.lastMessage,
+    this.lastMessage,
+    this.updatedAt,
   });
+
+  
 }

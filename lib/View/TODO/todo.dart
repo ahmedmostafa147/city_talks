@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../widget/custom_material_button.dart';
+import '../auth/presentation/widgets/custom__auth_material_button.dart';
 
 class AddToDoScreen extends StatelessWidget {
   const AddToDoScreen({super.key});
@@ -72,7 +72,7 @@ class AddToDoScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Align(
                         alignment: Alignment.bottomCenter,
-                        child: CustomMaterialButton(
+                        child: CustomAuthMaterialButton(
                           onPressed: () {
                             if (taskTitleController.text.isNotEmpty &&
                                 taskContentController.text.isNotEmpty) {

@@ -26,7 +26,7 @@ class MessageRepoImpl extends MessageRepository {
     required MessageEntity message,
   }) async {
     try {
-      MessageModel sendMessages = MessageModel.fromEntity(message);
+      final sendMessages = MessageModel.fromEntity(message);
 
       final chatId = createChatId(message.senderId, message.receiverId);
 
@@ -43,6 +43,7 @@ class MessageRepoImpl extends MessageRepository {
         messagePath: EndPoints.messages,
       );
 
+      log('Message sent successfully: ${message.content}');
       return right(null);
     } on CustomException catch (e) {
       log("CustomException in sendMessage: ${e.message}");

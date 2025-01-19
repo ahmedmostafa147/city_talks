@@ -9,8 +9,6 @@ class AuthUserModel extends AuthUserEntites {
     required super.name,
     super.imageUrl,
     super.phoneNumber,
-    super.lastMessage,
-    super.unreadCounter,
   });
 
   factory AuthUserModel.fromFirebaseUser(User user) {
@@ -30,8 +28,6 @@ class AuthUserModel extends AuthUserEntites {
       name: json['name'],
       imageUrl: json['imageUrl'],
       phoneNumber: json['phoneNumber'],
-      lastMessage: json['lastMessage'],
-      unreadCounter: json['unreadCounter'],
     );
   }
 
@@ -42,8 +38,6 @@ class AuthUserModel extends AuthUserEntites {
       name: map['name'],
       imageUrl: map['imageUrl'],
       phoneNumber: map['phoneNumber'],
-      lastMessage: map['lastMessage'],
-      unreadCounter: map['unreadCounter'],
     );
   }
 

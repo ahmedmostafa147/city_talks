@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../domain/entities/chat_entity.dart';
 import 'message_model.dart';
 
@@ -6,35 +8,54 @@ class ChatModel extends ChatEntity {
     required super.chatId,
     required super.participants,
     required super.createdAt,
-    required super.lastMessage,
+    super.lastMessage,
+    super.updatedAt,
   });
 
-  // تحويل إلى Map
   Map<String, dynamic> toMap() {
     return {
       'chatId': chatId,
       'participants': participants,
-      'createdAt': createdAt.millisecondsSinceEpoch,
+      'createdAt': FieldValue.serverTimestamp(),
       'lastMessage': lastMessage?.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 
-  // إنشاء من Map
   factory ChatModel.fromMap(Map<String, dynamic> map) {
+    DateTime parseTimestamp(dynamic value) {
+      if (value is Timestamp) {
+        return value.toDate();
+      } else if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      }
+      return DateTime.now();
+    }
+
     return ChatModel(
-      chatId: map['chatId'],
-      participants: List<String>.from(map['participants']),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt']),
-      lastMessage: MessageModel.fromMap(map['lastMessage']),
+      chatId: map['chatId']?.toString() ?? '',
+      participants: List<String>.from(map['participants'] ?? []),
+      createdAt: parseTimestamp(map['createdAt']),
+      updatedAt:
+          map['updatedAt'] != null ? parseTimestamp(map['updatedAt']) : null,
+      lastMessage: map['lastMessage'] != null
+          ? MessageModel.fromMap(map['lastMessage'])
+          : null,
     );
   }
 
   factory ChatModel.fromJson(Map<String, dynamic> json) {
     return ChatModel(
-      chatId: json['chatId'],
-      participants: List<String>.from(json['participants']),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(json['createdAt']),
-      lastMessage: MessageModel.fromJson(json['lastMessage']),
+      chatId: json['chatId']?.toString() ?? '',
+      participants: List<String>.from(json['participants'] ?? []),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+          json['createdAt'] ?? DateTime.now().millisecondsSinceEpoch),
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(json['updatedAt'])
+          : null,
+      lastMessage: json['lastMessage'] != null
+          ? MessageModel.fromEntity(json['lastMessage'])
+          : null,
     );
   }
 
@@ -44,6 +65,7 @@ class ChatModel extends ChatEntity {
       participants: entity.participants,
       createdAt: entity.createdAt,
       lastMessage: entity.lastMessage,
+      updatedAt: entity.updatedAt,
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../widget/custom_material_button.dart';
+import '../auth/presentation/widgets/custom__auth_material_button.dart';
 
 class Survey extends StatefulWidget {
   const Survey({super.key});
@@ -82,7 +82,7 @@ class _SurveyState extends State<Survey> {
                   SizedBox(height: 20.0.h),
                 ],
               ),
-              CustomMaterialButton(
+              CustomAuthMaterialButton(
                 buttonText: "Submit",
                 onPressed: () async {
                   if (selectedTypes.isEmpty) {
@@ -103,7 +103,8 @@ class TourismTypeItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const TourismTypeItem({super.key, 
+  const TourismTypeItem({
+    super.key,
     required this.type,
     required this.isSelected,
     required this.onTap,

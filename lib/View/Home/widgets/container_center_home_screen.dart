@@ -1,3 +1,4 @@
+import 'package:city_talks/widget/custom_material_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -5,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../Core/theme/app_colors.dart';
 import '../../../Core/theme/app_text_styles.dart';
 import '../../../core/utils/constants/images.dart';
-import '../../../widget/custom_material_button.dart';
+import '../../auth/presentation/widgets/custom__auth_material_button.dart';
 
 class CustomOptionsWidget extends StatelessWidget {
   const CustomOptionsWidget({super.key});
@@ -70,7 +71,7 @@ class CustomOptionsWidget extends StatelessWidget {
             ),
             SizedBox(height: 15.h),
             CustomMaterialButton(
-                buttonText: 'Join Our Community',
+                text: 'Join Our Community',
                 onPressed: () {
                   context.push('/community');
                 }),
@@ -88,7 +89,10 @@ class CustomOption extends StatelessWidget {
   final VoidCallback onTap;
 
   const CustomOption(
-      {super.key, required this.icon, required this.label, required this.onTap});
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {

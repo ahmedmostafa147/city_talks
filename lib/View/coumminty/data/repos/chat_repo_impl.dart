@@ -62,11 +62,14 @@ class ChatRepoImpl extends ChatRepository {
         userPath: EndPoints.users,
       );
 
-      yield* usersStream.map(
-        (users) {
-          return Right(users);
-        },
-      );
+      await for (final chats in usersStream) {
+        try {
+          yield Right(chats);
+        } catch (e) {
+          log('Error processing chat data: $e');
+          yield Left(ServerFailure('Error processing chat data'));
+        }
+      }
     } catch (e, stackTrace) {
       log("Error in streamChatUsers: $e", stackTrace: stackTrace);
       yield Left(ServerFailure("Error in streaming chat users. Details: $e"));

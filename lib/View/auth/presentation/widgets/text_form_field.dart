@@ -37,7 +37,7 @@ class CustomTextFormField extends StatefulWidget {
     this.minLines,
     this.border,
     this.fillColor,
-  })  : assert(!isPassword || maxLines == null || maxLines == 1,
+  }) : assert(!isPassword || maxLines == null || maxLines == 1,
             'Obscured fields cannot be multiline.');
 
   @override

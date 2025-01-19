@@ -17,21 +17,19 @@ class MessageFirestore implements MessageService {
     required String messagePath,
   }) async {
     try {
-      // تحويل الرسالة إلى Map
-      final messageData = message.toMap();
-      messageData['chatId'] = chatId;
-      messageData['timestamp'] = DateTime.now().millisecondsSinceEpoch;
+      if (chatId.isEmpty || chatPath.isEmpty || messagePath.isEmpty) {
+        throw CustomException(message: 'Invalid parameters provided.');
+      }
 
-      // إنشاء مرجع الشات
       final chatRef = _firestore.collection(chatPath).doc(chatId);
+      final messageRef = chatRef.collection(messagePath).doc(message.id);
 
-      // إنشاء مرجع الرسائل
-      final messageRef = chatRef.collection(messagePath).doc();
+      final messageMap = message.toMap();
+      messageMap['timestamp'] =
+          FieldValue.serverTimestamp(); // تأكيد على استخدام serverTimestamp
 
-      // إضافة الرسالة إلى الكوليكشن
-      await messageRef.set(messageData);
+      await messageRef.set(messageMap);
 
-      // التحقق من إضافة الرسالة للكوليكشن بشكل صحيح
       final snapshot = await messageRef.get();
       if (snapshot.exists) {
         log('Message added to Firestore: ${snapshot.id}');
@@ -39,17 +37,18 @@ class MessageFirestore implements MessageService {
         log('Failed to add message to Firestore');
       }
 
-      // تحديث بيانات الشات
       await chatRef.update({
-        'lastMessage': messageData,
+        'lastMessage': messageMap,
         'updatedAt': FieldValue.serverTimestamp(),
+        'chatId': chatId, // تأكيد على وجود chatId
       });
 
       log('Message sent successfully: ${message.content}');
     } catch (e) {
-      log('Error in sendMessage: $e');
+      log('Error in sendMessage: $e', error: e, stackTrace: StackTrace.current);
       throw CustomException(
-          message: 'An error occurred in sendMessage. Please try again later.');
+        message: 'An error occurred in sendMessage. Please try again later.',
+      );
     }
   }
 
@@ -60,25 +59,31 @@ class MessageFirestore implements MessageService {
     required String messagePath,
   }) {
     try {
+      if (chatId.isEmpty || chatPath.isEmpty || messagePath.isEmpty) {
+        throw CustomException(message: 'Invalid parameters provided.');
+      }
+
       final chatRef = _firestore.collection(chatPath).doc(chatId);
       final messageRef = chatRef.collection(messagePath);
 
-      var messages = messageRef
+      return messageRef
           .where('chatId', isEqualTo: chatId)
-          .orderBy(
-            'timestamp',
-            descending: true,
-          )
-          .limit(20) // تحميل 20 رسالة فقط
+          .orderBy('timestamp', descending: true)
+          .limit(20)
           .snapshots()
           .map((snapshot) {
         return snapshot.docs.map((doc) {
-          final data = doc.data();
-          return MessageModel.fromMap(data);
+          try {
+            final data = doc.data();
+            return MessageModel.fromMap(data);
+          } catch (e) {
+            log('Error parsing message: $e', error: e);
+            throw CustomException(
+                message:
+                    'An error occurred in firebase streamMessages. Please try again later.');
+          }
         }).toList();
       });
-
-      return messages;
     } catch (e) {
       throw CustomException(
           message:

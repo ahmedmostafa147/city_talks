@@ -6,8 +6,6 @@ class AuthUserEntites {
   final String name;
   final String? imageUrl;
   final String? phoneNumber;
-  final MessageEntity? lastMessage;
-  final int? unreadCounter;
 
   AuthUserEntites({
     required this.email,
@@ -15,8 +13,6 @@ class AuthUserEntites {
     required this.name,
     this.imageUrl,
     this.phoneNumber,
-    this.lastMessage,
-    this.unreadCounter,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,8 +22,6 @@ class AuthUserEntites {
       'name': name,
       'imageUrl': imageUrl,
       'phoneNumber': phoneNumber,
-      'lastMessage': lastMessage,
-      'unreadCounter': unreadCounter,
     };
   }
 
@@ -41,8 +35,6 @@ class AuthUserEntites {
     String? name,
     String? imageUrl,
     String? phoneNumber,
-    MessageEntity? lastMessage,
-    int? unreadCounter,
   }) {
     return AuthUserEntites(
       email: email ?? this.email,
@@ -50,8 +42,6 @@ class AuthUserEntites {
       name: name ?? this.name,
       imageUrl: imageUrl ?? this.imageUrl,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      lastMessage: lastMessage ?? this.lastMessage,
-      unreadCounter: unreadCounter ?? this.unreadCounter,
     );
   }
 }
