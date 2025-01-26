@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../domain/entities/chat_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../../injection_container.dart';
 import '../../../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../../domain/entities/message_entity.dart';
 import '../../../widgets/chat_bubble.dart';
-import '../../../widgets/chat_text_field.dart';
+import '../../../widgets/chat_textfeild/chat_input_view.dart';
 import '../cubit/messages_cubit.dart';
 
 class MessageViewBody extends StatelessWidget {
@@ -55,7 +55,6 @@ class MessageViewBody extends StatelessWidget {
               } else if (state is MessagesLoaded) {
                 final messages = state.messages;
 
-                // تمرير تلقائي عند تحديث الرسائل
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   scrollController.animateTo(
                     0.0,
@@ -87,12 +86,11 @@ class MessageViewBody extends StatelessWidget {
           )),
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: ChatInputWidget(
-              onSendMessage: (message) {
+            child: ChatInputView(
+              onSendMessage: (String message, MessageType type,
+                  {String? mediaUrl, int? size}) {
                 context.read<MessagesCubit>().sendTextMessage(message, user);
               },
-              onStartRecording: () {},
-              onStopRecording: () {},
             ),
           ),
         ],

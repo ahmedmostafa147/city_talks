@@ -6,7 +6,7 @@ import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';
 import '../../../domain/repo/comunity_repo.dart';
 import '../../chat/cubit/chats_cubit.dart';
-import '../widgets/all_user_avalible_body.dart'; // استيراد AllUserAvailableBody
+import '../cubit/users_availables_cubit.dart';
 
 class AllUserAvailableView extends StatelessWidget {
   const AllUserAvailableView({super.key});
@@ -14,10 +14,10 @@ class AllUserAvailableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => ChatCubit(
-        chatRepository: sl<ChatRepository>(),
+      create: (context) => UsersAvailablesCubit(
+        iChatRepository: sl<IChatRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
-      )..loadUsersWithoutChat(),
+      ),
       child: Scaffold(
         appBar: AppBar(
           title: const Text("All Users Available"),

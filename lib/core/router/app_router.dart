@@ -2,7 +2,7 @@ import 'package:city_talks/View/coumminty/presentation/group/view/group_view.dar
 
 import '../../View/coumminty/domain/entities/group_entity.dart';
 import '../../View/coumminty/presentation/group/view/select_member/select_members_screen.dart';
-import '../../View/coumminty/presentation/widgets/group_messages/group_message.dart';
+import '../../View/coumminty/presentation/group/messages/view/group_message.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

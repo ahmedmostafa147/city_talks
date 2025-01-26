@@ -74,17 +74,17 @@ void _registerRepositories() {
   sl.registerLazySingleton<AuthRepo>(() => AuthRepoImpl(
         firebaseAuthService: sl<FirebaseAuthService>(),
       ));
-  sl.registerLazySingleton<ChatRepository>(() => ChatRepoImpl(
+  sl.registerLazySingleton<IChatRepository>(() => ChatRepoImpl(
         sl<ChatService>(),
       ));
-  sl.registerLazySingleton<MessageRepository>(() => MessageRepoImpl(
+  sl.registerLazySingleton<IMessageRepository>(() => MessageRepoImpl(
         sl<MessageService>(),
         sl<ChatService>(),
       ));
-  sl.registerLazySingleton<GroupRepo>(() => GroupRepositoryImpl(
+  sl.registerLazySingleton<IGroupRepository>(() => GroupRepositoryImpl(
         sl<GroupService>(),
       ));
-  sl.registerLazySingleton<GroupMessageRepo>(() => GroupMessagesRepoImpl(
+  sl.registerLazySingleton<IGroupMessageRepository>(() => GroupMessagesRepoImpl(
         sl<GroupMessageService>(),
       ));
 }

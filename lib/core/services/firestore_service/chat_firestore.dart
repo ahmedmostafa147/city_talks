@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import '../../../View/coumminty/data/model/message_model.dart';
 import '../../error/exceptions.dart';
 
 import '../../../View/coumminty/data/model/chat_model.dart';

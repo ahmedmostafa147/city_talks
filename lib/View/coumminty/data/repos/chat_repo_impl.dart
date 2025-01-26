@@ -10,12 +10,10 @@ import '../../../../core/services/database_service/chat_service.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
 import '../../domain/repo/comunity_repo.dart';
 
-class ChatRepoImpl extends ChatRepository {
+class ChatRepoImpl implements IChatRepository {
   final ChatService _chatService;
 
-  ChatRepoImpl(
-    this._chatService,
-  );
+  ChatRepoImpl(this._chatService);
 
   @override
   Future<Either<Failure, AuthUserEntites>> loadUser({
@@ -31,6 +29,9 @@ class ChatRepoImpl extends ChatRepository {
     } on CustomException catch (e) {
       log("Error in loadUser: $e");
       return left(ServerFailure("An error occurred while loading user."));
+    } catch (e) {
+      log("Unexpected error in loadUser: $e");
+      return left(ServerFailure("An unexpected error occurred."));
     }
   }
 

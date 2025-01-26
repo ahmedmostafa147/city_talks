@@ -1,14 +1,17 @@
-import '../../../domain/entities/group_message_entity.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_colors.dart';
+import '../../../../../../core/theme/app_colors.dart';
+import '../../../../domain/entities/group_message_entity.dart';
 
 class MessageBubbleGroup extends StatelessWidget {
   final GroupMessageEntity message;
   final bool isMe;
 
-  const MessageBubbleGroup(
-      {super.key, required this.message, required this.isMe});
+  const MessageBubbleGroup({
+    super.key,
+    required this.message,
+    required this.isMe,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +56,11 @@ class MessageBubbleGroup extends StatelessWidget {
         return const Icon(Icons.done_all, size: 12, color: AppColors.white);
       case MessageGroupStatus.read:
         return const Icon(Icons.done_all, size: 12, color: Colors.blue);
+      case MessageGroupStatus.failed:
+        return const Icon(Icons.error_outline, size: 12, color: Colors.red);
+
+      case MessageGroupStatus.sending:
+        return const Icon(Icons.access_time, size: 12, color: AppColors.white);
     }
   }
 }

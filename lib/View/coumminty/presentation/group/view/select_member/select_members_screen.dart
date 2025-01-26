@@ -20,7 +20,7 @@ class SelectMembersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => GroupCubit(
-        sl<GroupRepo>(),
+        sl<IGroupRepository>(),
         sl<FirebaseAuthService>(),
       )..loadUsersNotInThisGroup(groupId: ''),
       child: SelectMembersBuild(

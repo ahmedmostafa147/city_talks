@@ -44,7 +44,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => GroupCubit(
-        sl<GroupRepo>(),
+        sl<IGroupRepository>(),
         sl<FirebaseAuthService>(),
       ),
       child: Scaffold(

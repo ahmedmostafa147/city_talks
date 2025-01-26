@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../injection_container.dart';
+import '../auth/domain/repo/auth_repo.dart';
 import '../auth/presentation/login/cubit/login_cubit.dart';
 import 'widgets/app_bar_home.dart';
-import 'widgets/container_center_home_screen.dart';
+import 'widgets/home_content.dart.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -13,18 +13,11 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => sl.get<LoginCubit>(),
+      create: (context) => LoginCubit(sl.get<AuthRepo>()),
       child: Scaffold(
-        appBar: CustomAppBarHome(),
-        body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomOptionsWidget(),
-              SizedBox(height: 15.h),
-              //MayLikedListView(),
-            ],
-          ),
+        appBar: const CustomAppBarHome(),
+        body: const SingleChildScrollView(
+          child: HomeContent(),
         ),
       ),
     );

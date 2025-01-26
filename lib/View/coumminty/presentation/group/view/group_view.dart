@@ -17,7 +17,7 @@ class GroupView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
         create: (context) => GroupCubit(
-              sl<GroupRepo>(),
+              sl<IGroupRepository>(),
               sl<FirebaseAuthService>(),
             )..loadGroups(),
         child: Scaffold(

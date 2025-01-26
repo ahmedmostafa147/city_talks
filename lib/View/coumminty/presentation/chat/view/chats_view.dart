@@ -2,13 +2,11 @@ import 'package:city_talks/View/coumminty/domain/repo/comunity_repo.dart';
 import 'package:city_talks/View/coumminty/presentation/chat/widgets/chat_view_consumer.dart';
 import 'package:city_talks/View/coumminty/presentation/chat/widgets/custom_appbar_chat_view.dart';
 import 'package:city_talks/injection_container.dart';
-import 'package:city_talks/widget/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../../core/services/firebase_auth_service.dart';
-import '../../../../../widget/loading_widget.dart';
 import '../cubit/chats_cubit.dart';
 
 class ChatView extends StatelessWidget {
@@ -18,7 +16,8 @@ class ChatView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => ChatCubit(
-        chatRepository: sl<ChatRepository>(),
+        sl<IMessageRepository>(),
+        iChatRepository: sl<IChatRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
       )..streamChatUsers(),
       child: Scaffold(

@@ -14,7 +14,7 @@ import '../../domain/entities/message_entity.dart';
 import '../../domain/repo/comunity_repo.dart';
 import '../model/message_model.dart';
 
-class MessageRepoImpl extends MessageRepository {
+class MessageRepoImpl implements IMessageRepository {
   final MessageService _messageService;
   final ChatService _chatService;
 
@@ -55,8 +55,9 @@ class MessageRepoImpl extends MessageRepository {
   }
 
   @override
-  Stream<Either<Failure, List<MessageEntity>>> getMessages(
-      {required ChatEntity chat}) async* {
+  Stream<Either<Failure, List<MessageEntity>>> getMessages({
+    required ChatEntity chat,
+  }) async* {
     try {
       final messagesStream = _messageService.streamMessages(
         chatId: chat.chatId,
@@ -65,13 +66,73 @@ class MessageRepoImpl extends MessageRepository {
       );
 
       yield* messagesStream.map(
-        (messages) => right(messages.map((message) {
-          return message;
-        }).toList()),
+        (messages) {
+          log('Messages retrieved successfully: ${messages.length} messages');
+          return right(messages.map((message) {
+            return message;
+          }).toList());
+        },
       );
-      log('Messages retrieved successfully from repo $messagesStream');
     } catch (e) {
+      log('Error in getMessages: $e');
       yield left(ServerFailure("An error occurred while fetching messages."));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> markAsDelivered(String messageId) async {
+    try {
+      await _messageService.markAsDelivered(messageId);
+      log('Message marked as delivered: $messageId');
+      return right(null);
+    } catch (e) {
+      log('Error in markAsDelivered: $e');
+      return left(ServerFailure('Failed to mark message as delivered.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> markAsRead(String messageId) async {
+    try {
+      await _messageService.markAsRead(messageId);
+      log('Message marked as read: $messageId');
+      return right(null);
+    } catch (e) {
+      log('Error in markAsRead: $e');
+      return left(ServerFailure('Failed to mark message as read.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, int>> getUnreadMessagesCount(
+      String chatId, String userId) async {
+    try {
+      final count =
+          await _messageService.getUnreadMessagesCount(chatId, userId);
+      log('Unread messages count: $count');
+      return right(count);
+    } on CustomException catch (e) {
+      log("CustomException in getUnreadMessagesCount: ${e.message}");
+      return left(ServerFailure(e.message));
+    } catch (e) {
+      log("Unexpected error in getUnreadMessagesCount: $e");
+      return left(ServerFailure('Failed to get unread messages count.'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> markMessagesAsRead(
+      String chatId, String userId) async {
+    try {
+      await _messageService.markMessagesAsRead(chatId, userId);
+      log('Messages marked as read for chat: $chatId');
+      return right(null);
+    } on CustomException catch (e) {
+      log("CustomException in markMessagesAsRead: ${e.message}");
+      return left(ServerFailure(e.message));
+    } catch (e) {
+      log("Unexpected error in markMessagesAsRead: $e");
+      return left(ServerFailure('Failed to mark messages as read.'));
     }
   }
 }

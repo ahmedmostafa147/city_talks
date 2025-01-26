@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 
-enum MessageGroupType { text, image, video, file, audio }
+enum MessageGroupType { text, image, video, voice, file }
 
-enum MessageGroupStatus { sent, delivered, read }
+enum MessageGroupStatus { sending, sent, delivered, read, failed }
 
-class GroupMessageEntity {
+class GroupMessageEntity extends Equatable {
   final String id;
   final String groupId;
   final String senderId;
@@ -14,7 +14,8 @@ class GroupMessageEntity {
   final String? mediaUrl;
   final MessageGroupType type;
   final List<String> readBy;
-  GroupMessageEntity({
+
+  const GroupMessageEntity({
     required this.id,
     required this.groupId,
     required this.senderId,
@@ -25,59 +26,19 @@ class GroupMessageEntity {
     this.type = MessageGroupType.text,
     this.readBy = const [],
   });
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'groupId': groupId,
-      'senderId': senderId,
-      'content': content,
-      'timestamp': timestamp.millisecondsSinceEpoch,
-      'status': status.toString(),
-      'mediaUrl': mediaUrl,
-      'type': type.toString(),
-      'readBy': readBy,
-    };
-  }
 
-  factory GroupMessageEntity.fromMap(Map<String, dynamic> map) {
-    return GroupMessageEntity(
-      id: map['id'],
-      groupId: map['groupId'],
-      senderId: map['senderId'],
-      content: map['content'],
-      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      status: MessageGroupStatus.values.firstWhere(
-        (e) => e.toString() == map['status'],
-        orElse: () => MessageGroupStatus.sent,
-      ),
-      mediaUrl: map['mediaUrl'],
-      type: MessageGroupType.values.firstWhere(
-        (e) => e.toString() == map['type'],
-        orElse: () => MessageGroupType.text,
-      ),
-      readBy: List<String>.from(map['readBy'] ?? []),
-    );
-  }
-  factory GroupMessageEntity.fromJson(Map<String, dynamic> json) {
-    return GroupMessageEntity(
-      id: json['id'] ?? '',
-      groupId: json['groupId'] ?? '',
-      senderId: json['senderId'] ?? '',
-      content: json['content'] ?? '',
-      timestamp: DateTime.fromMillisecondsSinceEpoch(
-          json['timestamp'] ?? 0), // default value if the field is missing
-      status: MessageGroupStatus.values.firstWhere(
-        (e) => e.toString() == json['status'],
-        orElse: () => MessageGroupStatus.sent,
-      ),
-      mediaUrl: json['mediaUrl'],
-      type: MessageGroupType.values.firstWhere(
-        (e) => e.toString() == json['type'],
-        orElse: () => MessageGroupType.text,
-      ),
-      readBy: List<String>.from(json['readBy'] ?? []),
-    );
-  }
+  @override
+  List<Object?> get props => [
+        id,
+        groupId,
+        senderId,
+        content,
+        timestamp,
+        status,
+        mediaUrl,
+        type,
+        readBy
+      ];
 
   GroupMessageEntity copyWith({
     String? id,
@@ -101,34 +62,5 @@ class GroupMessageEntity {
       type: type ?? this.type,
       readBy: readBy ?? this.readBy,
     );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is GroupMessageEntity &&
-        other.id == id &&
-        other.groupId == groupId &&
-        other.senderId == senderId &&
-        other.content == content &&
-        other.timestamp == timestamp &&
-        other.status == status &&
-        other.mediaUrl == mediaUrl &&
-        other.type == type &&
-        listEquals(other.readBy, readBy);
-  }
-
-  @override
-  int get hashCode {
-    return id.hashCode ^
-        groupId.hashCode ^
-        senderId.hashCode ^
-        content.hashCode ^
-        timestamp.hashCode ^
-        status.hashCode ^
-        mediaUrl.hashCode ^
-        type.hashCode ^
-        readBy.hashCode;
   }
 }

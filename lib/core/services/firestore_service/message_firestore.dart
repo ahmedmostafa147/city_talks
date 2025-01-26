@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../View/coumminty/data/model/message_model.dart';
+import '../../../View/coumminty/domain/entities/message_entity.dart';
 import '../../error/exceptions.dart';
 import '../database_service/message_service.dart';
 
@@ -37,13 +38,23 @@ class MessageFirestore implements MessageService {
         log('Failed to add message to Firestore');
       }
 
+      await messageRef.update({
+        'status': MessageStatus.sent.toString().split('.').last,
+      });
+
+      // Update chat's last message with the sent status
       await chatRef.update({
-        'lastMessage': messageMap,
+        'lastMessage': {
+          ...messageMap,
+          'status': MessageStatus.sent.toString().split('.').last
+        },
         'updatedAt': FieldValue.serverTimestamp(),
-        'chatId': chatId, // تأكيد على وجود chatId
       });
 
       log('Message sent successfully: ${message.content}');
+      await messageRef.update({
+        'status': MessageStatus.sent.toString().split('.').last,
+      });
     } catch (e) {
       log('Error in sendMessage: $e', error: e, stackTrace: StackTrace.current);
       throw CustomException(
@@ -88,6 +99,66 @@ class MessageFirestore implements MessageService {
       throw CustomException(
           message:
               'An error occurred in firebase streamMessages. Please try again later $e');
+    }
+  }
+
+  @override
+  Future<void> markAsDelivered(String messageId) async {
+    try {
+      await _firestore.collection('messages').doc(messageId).update({
+        'status': MessageStatus.delivered.toString().split('.').last,
+      });
+      log('Message marked as delivered: $messageId');
+    } catch (e) {
+      log('Error in markAsDelivered: $e');
+      throw CustomException(message: 'Failed to mark message as delivered.');
+    }
+  }
+
+  @override
+  Future<void> markAsRead(String messageId) async {
+    try {
+      await _firestore.collection('messages').doc(messageId).update({
+        'status': MessageStatus.read.toString().split('.').last,
+      });
+      log('Message marked as read: $messageId');
+    } catch (e) {
+      log('Error in markAsRead: $e');
+      throw CustomException(message: 'Failed to mark message as read.');
+    }
+  }
+
+  @override
+  Future<void> markMessagesAsRead(String chatId, String userId) async {
+    try {
+      final snapshot = await _firestore
+          .collection('chats/$chatId/messages')
+          .where('receiverId', isEqualTo: userId)
+          .where('isRead', isEqualTo: false)
+          .get();
+
+      for (final doc in snapshot.docs) {
+        await doc.reference.update({'isRead': true});
+      }
+    } catch (e) {
+      throw CustomException(message: 'Failed to mark messages as read: $e');
+    }
+  }
+
+  @override
+  Future<int> getUnreadMessagesCount(String chatId, String userId) async {
+    try {
+      final snapshot = await _firestore
+          .collection('chats/$chatId/messages')
+          .where('receiverId', isEqualTo: userId)
+          .where('isRead', isEqualTo: false)
+          .get();
+
+      log('Unread messages count: ${snapshot.docs.length}');
+      return snapshot.docs.length;
+    } catch (e) {
+      log('Error in getUnreadMessagesCount: $e');
+      throw CustomException(message: 'Failed to get unread messages count: $e');
     }
   }
 }

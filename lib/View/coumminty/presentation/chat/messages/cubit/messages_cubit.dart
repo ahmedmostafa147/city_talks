@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../../../../../core/utils/functions.dart';
 import '../../../../../auth/domain/entites/auth_user_entites.dart';
 import '../../../../domain/entities/chat_entity.dart';
@@ -15,7 +13,7 @@ import '../../../../domain/repo/comunity_repo.dart';
 part 'messages_state.dart';
 
 class MessagesCubit extends Cubit<MessagesState> {
-  final MessageRepository messageRepository;
+  final IMessageRepository iMessageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   List<MessageEntity> _messages = [];
@@ -23,7 +21,7 @@ class MessagesCubit extends Cubit<MessagesState> {
   bool _isClosed = false;
 
   MessagesCubit({
-    required this.messageRepository,
+    required this.iMessageRepository,
     required this.firebaseAuthService,
   }) : super(MessagesInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
@@ -35,13 +33,16 @@ class MessagesCubit extends Cubit<MessagesState> {
     try {
       _messagesSubscription?.cancel();
 
-      _messagesSubscription = messageRepository.getMessages(chat: chat).listen(
+      _messagesSubscription = iMessageRepository.getMessages(chat: chat).listen(
         (event) {
           if (!isClosed) {
-            event.fold((failure) => emit(MessagesError(failure.message)),
-                (messages) {
+            event.fold((failure) {
+              log('Error in loadMessages: ${failure.message}');
+              emit(MessagesError(failure.message));
+            }, (messages) {
               if (_messages != messages) {
                 _messages = messages;
+                log('Messages loaded successfully: ${messages.length} messages');
                 emit(MessagesLoaded(_messages));
               }
             });
@@ -49,8 +50,8 @@ class MessagesCubit extends Cubit<MessagesState> {
         },
       );
     } catch (e) {
+      log('Error in loadMessages: $e');
       emit(MessagesError(e.toString()));
-      log(e.toString());
     }
   }
 
@@ -64,7 +65,7 @@ class MessagesCubit extends Cubit<MessagesState> {
     emit(MessagesLoaded(List.from(_messages)));
 
     try {
-      final result = await messageRepository.sendMessage(
+      final result = await iMessageRepository.sendMessage(
         chat: chat,
         message: messageEntity,
       );
@@ -72,16 +73,21 @@ class MessagesCubit extends Cubit<MessagesState> {
       result.fold(
         (failure) {
           _messages.remove(messageEntity);
+          log('Error in sendMessage: ${failure.message}');
           emit(MessagesError(failure.message));
         },
         (success) {
+          final updatedMessage =
+              messageEntity.copyWith(status: MessageStatus.sent);
+          _messages[0] = updatedMessage;
+          log('Message sent successfully: ${messageEntity.content}');
           emit(MessagesLoaded(List.from(_messages)));
         },
       );
     } catch (e) {
       _messages.remove(messageEntity);
+      log('Error in sendMessage: $e');
       emit(MessagesError(e.toString()));
-      log(e.toString());
     }
   }
 
@@ -111,6 +117,79 @@ class MessagesCubit extends Cubit<MessagesState> {
     );
 
     await sendMessage(messageEntity: messageEntity, chat: chatEntity);
+  }
+
+  Future<void> markAsDelivered(String messageId) async {
+    try {
+      await iMessageRepository.markAsDelivered(messageId);
+      log('Message marked as delivered: $messageId');
+      emit(MessageStatusUpdated(messageId, MessageStatus.delivered));
+    } catch (e) {
+      log('Error in markAsDelivered: $e');
+      emit(MessagesError('Failed to mark message as delivered.'));
+    }
+  }
+
+  Future<void> markAsRead(String messageId) async {
+    try {
+      await iMessageRepository.markAsRead(messageId);
+      log('Message marked as read: $messageId');
+      emit(MessageStatusUpdated(messageId, MessageStatus.read));
+    } catch (e) {
+      log('Error in markAsRead: $e');
+      emit(MessagesError('Failed to mark message as read.'));
+    }
+  }
+
+  Future<void> loadUnreadMessagesCount(String chatId) async {
+    try {
+      final result = await iMessageRepository.getUnreadMessagesCount(
+        chatId,
+        currentUserId,
+      );
+
+      // تأكد أن الـ Cubit مش closed قبل ما تعمل emit
+      if (!isClosed) {
+        result.fold(
+          (failure) {
+            log('Error in loadUnreadMessagesCount: ${failure.message}');
+            emit(MessagesError(failure.message));
+          },
+          (count) {
+            log('Unread messages count loaded: $count');
+            emit(UnreadMessagesCountLoaded(count));
+          },
+        );
+      }
+    } catch (e) {
+      if (!isClosed) {
+        log('Error in loadUnreadMessagesCount: $e');
+        emit(MessagesError('Failed to load unread messages count.'));
+      }
+    }
+  }
+
+  Future<void> markMessagesAsRead(String chatId) async {
+    try {
+      final result = await iMessageRepository.markMessagesAsRead(
+        chatId,
+        currentUserId,
+      );
+
+      result.fold(
+        (failure) {
+          log('Error in markMessagesAsRead: ${failure.message}');
+          emit(MessagesError(failure.message));
+        },
+        (_) {
+          log('Messages marked as read for chat: $chatId');
+          emit(MessagesMarkedAsRead());
+        },
+      );
+    } catch (e) {
+      log('Error in markMessagesAsRead: $e');
+      emit(MessagesError('Failed to mark messages as read.'));
+    }
   }
 
   @override

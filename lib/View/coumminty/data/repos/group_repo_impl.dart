@@ -10,36 +10,35 @@ import '../../domain/entities/group_entity.dart';
 import '../../domain/repo/group_repo.dart';
 import '../model/group_model.dart';
 
-class GroupRepositoryImpl implements GroupRepo {
+class GroupRepositoryImpl implements IGroupRepository {
   final GroupService _groupService;
 
   GroupRepositoryImpl(this._groupService);
 
   @override
-  Future<Either<Failure, void>> createGroup(
-    GroupEntity group,
-  ) async {
+  Future<Either<Failure, GroupEntity>> createGroup(GroupEntity group) async {
     try {
       GroupModel groupModel = GroupModel.fromEntity(group);
       await _groupService.createGroup(
           group: groupModel, path: EndPoints.groups);
-      return right(null);
+      return right(group); // إرجاع id الجروب
     } catch (e) {
       log("Error in createGroup: $e");
-      return left(ServerFailure("An error occurred while creating group. "));
+      return left(ServerFailure("An error occurred while creating group."));
     }
   }
 
   @override
-  Future<Either<Failure, List<GroupEntity>>> getGroups(
-      {required String userId}) async {
+  Future<Either<Failure, List<GroupEntity>>> getGroups({
+    required String userId,
+  }) async {
     try {
       List<GroupModel> groups = await _groupService.getGroups(
         path: EndPoints.groups,
         userId: userId,
       );
 
-      return right(groups.map((e) => e.toEntity()).toList());
+      return right(groups.toList());
     } catch (e) {
       log("Error in getGroups: $e");
       return left(ServerFailure("An error occurred while getting groups. "));

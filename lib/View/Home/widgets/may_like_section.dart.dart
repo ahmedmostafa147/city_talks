@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../Core/theme/app_colors.dart';
 import '../../../Core/theme/app_text_styles.dart';
 
 class MayLikedListView extends StatelessWidget {
@@ -22,7 +23,6 @@ class MayLikedListView extends StatelessWidget {
   }
 
   Widget _buildSection(BuildContext context, String title, IconData icon) {
-    // بيانات مؤقتة
     final items = [
       {
         "imgLink": "https://via.placeholder.com/150",
@@ -51,7 +51,7 @@ class MayLikedListView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.blueGrey),
+              Icon(icon, color: AppColors.primary),
               SizedBox(width: 8.w),
               Text(
                 title,
@@ -61,23 +61,23 @@ class MayLikedListView extends StatelessWidget {
           ),
           SizedBox(height: 10.h),
           SizedBox(
-            height: 280.h, // لضبط ارتفاع الكروت
+            height: 280.h,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: items.length,
               itemBuilder: (context, index) {
                 final item = items[index];
                 return Container(
-                  width: 170.w, // عرض الكرت
+                  width: 170.w,
                   margin: EdgeInsets.symmetric(horizontal: 8.w),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(15.r),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.3),
                         blurRadius: 5,
-                        offset: Offset(0, 3),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -124,7 +124,7 @@ class MayLikedListView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.blueGrey,
+                                color: AppColors.primary,
                               ),
                             ),
                           ],

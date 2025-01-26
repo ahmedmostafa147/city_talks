@@ -12,23 +12,6 @@ class ChatUsersLoaded extends ChatState {
   ChatUsersLoaded(this.chat);
 }
 
-class ChatUsersError extends ChatState {
-  final String errorMessage;
-  ChatUsersError(this.errorMessage);
-}
-
-class UsersLoading extends ChatState {}
-
-class UsersLoaded extends ChatState {
-  final List<AuthUserEntites> users;
-  UsersLoaded(this.users);
-}
-
-class UsersError extends ChatState {
-  final String errorMessage;
-  UsersError(this.errorMessage);
-}
-
 class UserLoading extends ChatState {}
 
 class UserLoaded extends ChatState {
@@ -36,7 +19,7 @@ class UserLoaded extends ChatState {
   UserLoaded(this.user);
 }
 
-class UserError extends ChatState {
+class Faliure extends ChatState {
   final String errorMessage;
-  UserError(this.errorMessage);
+  Faliure(this.errorMessage);
 }

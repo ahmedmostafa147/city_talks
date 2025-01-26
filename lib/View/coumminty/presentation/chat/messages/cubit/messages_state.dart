@@ -26,3 +26,18 @@ class MessageError extends MessagesState {
   final String errorMessage;
   MessageError(this.errorMessage);
 }
+
+class MessageStatusUpdated extends MessagesState {
+  final String messageId;
+  final MessageStatus status;
+  MessageStatusUpdated(this.messageId, this.status);
+}
+
+class UnreadMessagesCountLoaded extends MessagesState {
+  final int unreadCount;
+  UnreadMessagesCountLoaded(this.unreadCount);
+
+  List<Object> get props => [unreadCount];
+}
+
+class MessagesMarkedAsRead extends MessagesState {}

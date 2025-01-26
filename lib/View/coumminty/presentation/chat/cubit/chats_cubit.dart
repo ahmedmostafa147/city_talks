@@ -13,15 +13,17 @@ import 'package:meta/meta.dart';
 part 'chats_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  final ChatRepository chatRepository;
+  final IChatRepository iChatRepository;
+  final IMessageRepository iMessageRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
   List<AuthUserEntites> cachedChatUsers = [];
   bool _isClosed = false;
 
-  ChatCubit({
-    required this.chatRepository,
+  ChatCubit(
+    this.iMessageRepository, {
+    required this.iChatRepository,
     required this.firebaseAuthService,
   }) : super(ChatInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
@@ -30,10 +32,10 @@ class ChatCubit extends Cubit<ChatState> {
   Future<AuthUserEntites> loadUser(String userId) async {
     emit(UserLoading());
     try {
-      final user = await chatRepository.loadUser(uid: userId);
+      final user = await iChatRepository.loadUser(uid: userId);
       return user.fold(
         (failure) {
-          emit(UserError(failure.message));
+          emit(Faliure(failure.message));
           throw failure;
         },
         (user) {
@@ -47,47 +49,20 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
-  Future<void> loadUsersWithoutChat() async {
-    if (_isClosed) return;
-    emit(UsersLoading());
-    _usersStreamSubscription?.cancel();
-    try {
-      final users = await chatRepository.loadUsersWithoutChat(
-        currentUserId: currentUserId,
-      );
-
-      users.fold(
-        (failure) {
-          log("Failure in Cubit: ${failure.message}");
-          emit(UsersError(failure.message));
-        },
-        (users) {
-          if (state != UsersLoaded(users)) {
-            emit(UsersLoaded(users));
-          }
-        },
-      );
-      log("Users in Cubit: $users");
-    } catch (e) {
-      emit(UsersError(e.toString()));
-      log(e.toString());
-    }
-  }
-
   // تحميل المحادثات
   Future<void> streamChatUsers() async {
     emit(LoadingChatUsers());
     try {
       _usersStreamSubscription?.cancel();
       _usersStreamSubscription =
-          chatRepository.streamChatUsers(uid: currentUserId).listen(
+          iChatRepository.streamChatUsers(uid: currentUserId).listen(
         (event) {
           if (_isClosed) return;
 
           event.fold(
             (failure) {
               log('Chat users stream error: ${failure.message}');
-              emit(ChatUsersError(failure.message));
+              emit(Faliure(failure.message));
             },
             (chats) async {
               try {
@@ -97,6 +72,7 @@ class ChatCubit extends Cubit<ChatState> {
                       (element) => element != currentUserId,
                       orElse: () => '',
                     );
+
                     if (otherUserId.isEmpty) {
                       log('Warning: No other user found in chat ${chatEntity.chatId}');
                       return null;
@@ -109,23 +85,22 @@ class ChatCubit extends Cubit<ChatState> {
                 emit(ChatUsersLoaded(chats));
               } catch (e) {
                 log('Error loading user data: $e');
-                emit(ChatUsersError('Error loading user data: $e'));
+                emit(Faliure('Error loading user data: $e'));
               }
             },
           );
         },
         onError: (error) {
           log('Chat users stream error: $error');
-          emit(ChatUsersError(error.toString()));
+          emit(Faliure(error.toString()));
         },
       );
     } catch (e) {
       log('Error in streamChatUsers: $e');
-      emit(ChatUsersError(e.toString()));
+      emit(Faliure(e.toString()));
     }
   }
 
-  
   @override
   Future<void> close() {
     _isClosed = true;

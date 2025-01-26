@@ -6,7 +6,7 @@ import '../../../../core/error/failures.dart';
 import '../../domain/entities/group_message_entity.dart';
 import '../model/group_message_model.dart';
 
-class GroupMessagesRepoImpl implements GroupMessageRepo {
+class GroupMessagesRepoImpl implements IGroupMessageRepository {
   final GroupMessageService _groupMessageService;
 
   GroupMessagesRepoImpl(this._groupMessageService);

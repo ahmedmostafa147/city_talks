@@ -35,7 +35,7 @@ class MessagesView extends StatelessWidget {
 
     return BlocProvider(
         create: (context) => MessagesCubit(
-              messageRepository: sl<MessageRepository>(),
+              iMessageRepository: sl<IMessageRepository>(),
               firebaseAuthService: sl<FirebaseAuthService>(),
             )..loadMessages(chat: chatEntity!),
         child: MessageViewBody(

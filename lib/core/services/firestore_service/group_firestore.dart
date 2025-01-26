@@ -33,12 +33,14 @@ class GroupFirestore extends GroupService {
           .where('membersWithRoles.$userId', isNotEqualTo: null)
           .get();
 
-      return snapshot.docs
-          .map((doc) => GroupModel.fromJson(doc.data()))
-          .toList();
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id; // إضافة id إلى البيانات
+        return GroupModel.fromMap(data, doc.id); // استخدام fromMap مع id
+      }).toList();
     } catch (e) {
       throw CustomException(
-          message: 'An error occurred in firbase. Please try again later $e');
+          message: 'An error occurred in firebase. Please try again later $e');
     }
   }
 

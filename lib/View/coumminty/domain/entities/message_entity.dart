@@ -1,24 +1,23 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:equatable/equatable.dart';
 
-enum MessageType { text, image, voice, file }
+enum MessageType { text, image, video, voice, file }
 
 enum MessageStatus { sending, sent, delivered, read, failed }
 
-class MessageEntity {
+class MessageEntity extends Equatable {
   final String id;
   final String chatId;
   final String senderId;
   final String receiverId;
   final String content;
-  final DateTime timestamp; // إضافة timestamp مرة أخرى
+  final DateTime timestamp;
   final bool isRead;
   final MessageType type;
-  MessageStatus status;
+  final MessageStatus status;
   final String? mediaUrl;
   final int? size;
-  final bool isImportant;
 
-  MessageEntity({
+  const MessageEntity({
     required this.id,
     required this.chatId,
     required this.content,
@@ -30,55 +29,49 @@ class MessageEntity {
     required this.status,
     this.mediaUrl,
     this.size,
-    this.isImportant = false,
   });
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'chatId': chatId,
-      'senderId': senderId,
-      'receiverId': receiverId,
-      'content': content,
-      'timestamp': FieldValue.serverTimestamp(),
-      'isRead': isRead,
-      'type': type.toString().split('.').last,
-      'status': status.toString().split('.').last,
-      'mediaUrl': mediaUrl,
-      'size': size,
-      'isImportant': isImportant,
-    };
-  }
+  @override
+  List<Object?> get props => [
+        id,
+        chatId,
+        senderId,
+        receiverId,
+        content,
+        timestamp,
+        isRead,
+        type,
+        status,
+        mediaUrl,
+        size,
+      ];
 
-  factory MessageEntity.fromMap(Map<String, dynamic> map) {
-    DateTime parseTimestamp(dynamic value) {
-      if (value is Timestamp) {
-        return value.toDate();
-      } else if (value is int) {
-        return DateTime.fromMillisecondsSinceEpoch(value);
-      }
-      return DateTime.now();
-    }
-
+  // دالة copyWith لتحديث الحالة
+  MessageEntity copyWith({
+    String? id,
+    String? chatId,
+    String? senderId,
+    String? receiverId,
+    String? content,
+    DateTime? timestamp,
+    bool? isRead,
+    MessageType? type,
+    MessageStatus? status,
+    String? mediaUrl,
+    int? size,
+  }) {
     return MessageEntity(
-      id: map['id']?.toString() ?? '',
-      chatId: map['chatId']?.toString() ?? '',
-      senderId: map['senderId']?.toString() ?? '',
-      receiverId: map['receiverId']?.toString() ?? '',
-      content: map['content']?.toString() ?? '',
-      timestamp: parseTimestamp(map['timestamp']),
-      isRead: map['isRead'] ?? false,
-      type: MessageType.values.firstWhere(
-        (e) => e.toString().split('.').last == (map['type'] ?? 'text'),
-        orElse: () => MessageType.text,
-      ),
-      status: MessageStatus.values.firstWhere(
-        (e) => e.toString().split('.').last == (map['status'] ?? 'sending'),
-        orElse: () => MessageStatus.sending,
-      ),
-      mediaUrl: map['mediaUrl'],
-      size: map['size'],
-      isImportant: map['isImportant'] ?? false,
+      id: id ?? this.id,
+      chatId: chatId ?? this.chatId,
+      senderId: senderId ?? this.senderId,
+      receiverId: receiverId ?? this.receiverId,
+      content: content ?? this.content,
+      timestamp: timestamp ?? this.timestamp,
+      isRead: isRead ?? this.isRead,
+      type: type ?? this.type,
+      status: status ?? this.status,
+      mediaUrl: mediaUrl ?? this.mediaUrl,
+      size: size ?? this.size,
     );
   }
 }

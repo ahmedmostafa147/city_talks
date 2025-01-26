@@ -12,13 +12,13 @@ import 'package:meta/meta.dart';
 part 'group_state.dart';
 
 class GroupCubit extends Cubit<GroupState> {
-  final GroupRepo groupRepository;
+  final IGroupRepository iGroupRepository;
   final FirebaseAuthService firebaseAuthService;
   late final String currentUserId;
   StreamSubscription? _groupStreamSubscription;
   bool _isClosed = false;
 
-  GroupCubit(this.groupRepository, this.firebaseAuthService)
+  GroupCubit(this.iGroupRepository, this.firebaseAuthService)
       : super(GroupInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
   }
@@ -42,15 +42,23 @@ class GroupCubit extends Cubit<GroupState> {
         name: name,
         description: description,
         adminId: currentUserId,
+        createdAt: createdAt ?? DateTime.now(), // استخدام DateTime.now()
         membersWithRoles: membersWithRoles ?? {},
         lastMessage: lastMessage,
         isPublic: isPublic,
         maxMembers: maxMembers,
       );
 
-      await groupRepository.createGroup(group);
+      final result = await iGroupRepository.createGroup(group);
 
-      emit(GroupCreated());
+      result.fold(
+        (failure) {
+          emit(GroupError('Failed to create group: ${failure.message}'));
+        },
+        (groupId) {
+          emit(GroupCreated(groupId)); // إرجاع groupId
+        },
+      );
     } catch (e) {
       emit(GroupError('Failed to create group: $e'));
     }
@@ -62,7 +70,7 @@ class GroupCubit extends Cubit<GroupState> {
     _groupStreamSubscription?.cancel();
 
     try {
-      final groups = await groupRepository.getGroups(userId: currentUserId);
+      final groups = await iGroupRepository.getGroups(userId: currentUserId);
 
       groups.fold((failure) {
         emit(GroupError(failure.message));
@@ -82,7 +90,7 @@ class GroupCubit extends Cubit<GroupState> {
     try {
       _groupStreamSubscription?.cancel();
 
-      final usersNotInGroup = await groupRepository.loadUsersNotInThisGroup(
+      final usersNotInGroup = await iGroupRepository.loadUsersNotInThisGroup(
         groupId: groupId,
       );
 
@@ -104,7 +112,7 @@ class GroupCubit extends Cubit<GroupState> {
     emit(GroupLoading());
 
     try {
-      await groupRepository.addMemberToGroup(
+      await iGroupRepository.addMemberToGroup(
         group: group,
         user: user,
         role: role,

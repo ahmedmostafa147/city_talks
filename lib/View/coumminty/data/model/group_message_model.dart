@@ -1,11 +1,13 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../domain/entities/group_message_entity.dart';
 
 class GroupMessageModel extends GroupMessageEntity {
   GroupMessageModel({
     required super.id,
     required super.groupId,
-    required super.senderId,
     required super.content,
+    required super.senderId,
     required super.timestamp,
     required super.status,
     super.mediaUrl,
@@ -13,7 +15,6 @@ class GroupMessageModel extends GroupMessageEntity {
     super.readBy,
   });
 
-  // تحويل إلى Map
   @override
   Map<String, dynamic> toMap() {
     return {
@@ -21,7 +22,7 @@ class GroupMessageModel extends GroupMessageEntity {
       'groupId': groupId,
       'senderId': senderId,
       'content': content,
-      'timestamp': timestamp.millisecondsSinceEpoch,
+      'timestamp': FieldValue.serverTimestamp(),
       'status': status.toString(),
       'mediaUrl': mediaUrl,
       'type': type.toString(),
@@ -30,27 +31,25 @@ class GroupMessageModel extends GroupMessageEntity {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'groupId': groupId,
-      'senderId': senderId,
-      'content': content,
-      'timestamp': timestamp.millisecondsSinceEpoch,
-      'status': status.toString(),
-      'mediaUrl': mediaUrl,
-      'type': type.toString(),
-      'readBy': readBy,
-    };
+    return toMap(); // استخدام toMap مباشرةً لتجنب التكرار
   }
 
-  // إنشاء من Map
   factory GroupMessageModel.fromMap(Map<String, dynamic> map) {
+    DateTime parseTimestamp(dynamic value) {
+      if (value is Timestamp) {
+        return value.toDate();
+      } else if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      }
+      return DateTime.now();
+    }
+
     return GroupMessageModel(
-      id: map['id'],
-      groupId: map['groupId'],
-      senderId: map['senderId'],
-      content: map['content'],
-      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
+      id: map['id'] ?? '',
+      groupId: map['groupId'] ?? '',
+      senderId: map['senderId'] ?? '',
+      content: map['content'] ?? '',
+      timestamp: parseTimestamp(map['timestamp']),
       status: MessageGroupStatus.values.firstWhere(
         (e) => e.toString() == map['status'],
         orElse: () => MessageGroupStatus.sent,
@@ -63,7 +62,11 @@ class GroupMessageModel extends GroupMessageEntity {
       readBy: List<String>.from(map['readBy'] ?? []),
     );
   }
-  // Convert to entity
+
+  factory GroupMessageModel.fromJson(Map<String, dynamic> json) {
+    return GroupMessageModel.fromMap(json); // استخدام fromMap مباشرةً
+  }
+
   GroupMessageEntity toEntity() {
     return GroupMessageEntity(
       id: id,
@@ -78,7 +81,6 @@ class GroupMessageModel extends GroupMessageEntity {
     );
   }
 
-  // Create from entity
   factory GroupMessageModel.fromEntity(GroupMessageEntity entity) {
     return GroupMessageModel(
       id: entity.id,
@@ -90,25 +92,6 @@ class GroupMessageModel extends GroupMessageEntity {
       mediaUrl: entity.mediaUrl,
       type: entity.type,
       readBy: entity.readBy,
-    );
-  }
-  factory GroupMessageModel.fromJson(Map<String, dynamic> json) {
-    return GroupMessageModel(
-      id: json['id'],
-      groupId: json['groupId'],
-      senderId: json['senderId'],
-      content: json['content'],
-      timestamp: DateTime.fromMillisecondsSinceEpoch(json['timestamp']),
-      status: MessageGroupStatus.values.firstWhere(
-        (e) => e.toString() == json['status'],
-        orElse: () => MessageGroupStatus.sent,
-      ),
-      mediaUrl: json['mediaUrl'],
-      type: MessageGroupType.values.firstWhere(
-        (e) => e.toString() == json['type'],
-        orElse: () => MessageGroupType.text,
-      ),
-      readBy: List<String>.from(json['readBy'] ?? []),
     );
   }
 }

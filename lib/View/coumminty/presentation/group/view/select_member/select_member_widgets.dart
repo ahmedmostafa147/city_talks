@@ -1,6 +1,5 @@
 import 'package:city_talks/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
-import '../../../../../../Core/theme/app_colors.dart';
 import '../../../../../auth/data/model/auth_user_model.dart';
 
 class UserTile extends StatelessWidget {

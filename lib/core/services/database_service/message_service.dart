@@ -1,4 +1,3 @@
-
 import '../../../View/coumminty/data/model/message_model.dart';
 import '../../../View/coumminty/domain/entities/message_entity.dart';
 
@@ -15,4 +14,12 @@ abstract class MessageService {
     required String chatPath,
     required String messagePath,
   });
+
+  Future<void> markAsDelivered(String messageId);
+
+  Future<void> markAsRead(String messageId);
+
+  Future<void> markMessagesAsRead(String chatId, String userId);
+
+  Future<int> getUnreadMessagesCount(String chatId, String userId);
 }

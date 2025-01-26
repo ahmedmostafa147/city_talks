@@ -31,9 +31,7 @@ class CustomAppBarHome extends StatelessWidget implements PreferredSizeWidget {
                   height: 20.w,
                   color: AppColors.white,
                 ),
-                SizedBox(
-                  width: 4.w,
-                ),
+                SizedBox(width: 4.w),
                 Text(
                   'AI Chat',
                   style: AppTextStyles.bodyLarge()
@@ -47,46 +45,35 @@ class CustomAppBarHome extends StatelessWidget implements PreferredSizeWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.pin_drop_outlined,
-                  color: AppColors.white,
-                ),
-                const SizedBox(
-                  width: 2,
-                ),
+                const Icon(Icons.pin_drop_outlined, color: AppColors.white),
+                const SizedBox(width: 2),
                 Text(
                   'Egypt',
                   style: AppTextStyles.bodyLarge()
                       .copyWith(color: AppColors.white),
                 ),
-                const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: AppColors.white,
-                ),
+                const Icon(Icons.keyboard_arrow_down, color: AppColors.white),
               ],
             ),
           ),
           GestureDetector(
-              onTap: () {},
-              child: IconButton(
-                onPressed: () async {
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (context) => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-
-                  await context.read<LoginCubit>().logout();
-
-                  context.go('/login');
-                },
-                icon: const Icon(
-                  Icons.logout,
-                  color: AppColors.white,
+            onTap: () async {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (context) => const Center(
+                  child: CircularProgressIndicator(),
                 ),
-              )),
+              );
+
+              await context.read<LoginCubit>().logout();
+              context.go('/login');
+            },
+            child: const Icon(
+              Icons.logout,
+              color: AppColors.white,
+            ),
+          ),
         ],
       ),
     );

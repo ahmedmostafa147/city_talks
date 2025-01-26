@@ -7,7 +7,10 @@ class GroupInitial extends GroupState {}
 
 class GroupLoading extends GroupState {}
 
-class GroupCreated extends GroupState {}
+class GroupCreated extends GroupState {
+  final GroupEntity group; // إضافة groupId
+  GroupCreated(this.group);
+}
 
 class UsersLoaded extends GroupState {
   final List<AuthUserModel> users;
@@ -16,7 +19,6 @@ class UsersLoaded extends GroupState {
 
 class GroupsLoaded extends GroupState {
   final List<GroupEntity> groups;
-
   GroupsLoaded(this.groups);
 }
 

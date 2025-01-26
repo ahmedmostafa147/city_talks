@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../../../Core/theme/app_colors.dart';
 import '../../../../../auth/data/model/auth_user_model.dart';
 import '../../group_cubit/group_cubit.dart';
@@ -58,14 +59,27 @@ class _SelectMembersBuildState extends State<SelectMembersBuild> {
                 ),
                 if (_selectedUsers.isNotEmpty)
                   CreateGroupButton(
-                    onPressed: () {
-                      context.read<GroupCubit>().createGroup(
+                    onPressed: () async {
+                      final groupCubit = context.read<GroupCubit>();
+
+                      groupCubit.createGroup(
                         name: widget.groupName,
                         description: widget.groupDescription,
                         membersWithRoles: {
                           for (final user in _selectedUsers) user.uId: 'member'
                         },
                       );
+
+                      groupCubit.stream.listen((state) {
+                        if (state is GroupCreated) {
+                          GoRouter.of(context)
+                              .push('/groupMessageView', extra: state.group);
+                        } else if (state is GroupError) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(state.message)),
+                          );
+                        }
+                      });
                     },
                   ),
               ],

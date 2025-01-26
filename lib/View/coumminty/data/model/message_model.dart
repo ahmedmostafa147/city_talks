@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/message_entity.dart';
 
 class MessageModel extends MessageEntity {
-  MessageModel({
+  const MessageModel({
     required super.id,
     required super.chatId,
     required super.content,
@@ -15,11 +15,7 @@ class MessageModel extends MessageEntity {
     required super.status,
     super.mediaUrl,
     super.size,
-    this.isImportant = false,
   });
-
-  @override
-  final bool isImportant;
 
   Map<String, dynamic> toMap() {
     return {
@@ -34,7 +30,6 @@ class MessageModel extends MessageEntity {
       'status': status.toString().split('.').last,
       'mediaUrl': mediaUrl,
       'size': size,
-      'isImportant': isImportant,
     };
   }
 
@@ -66,7 +61,6 @@ class MessageModel extends MessageEntity {
       ),
       mediaUrl: map['mediaUrl'],
       size: map['size'],
-      isImportant: map['isImportant'] ?? false,
     );
   }
 
@@ -83,7 +77,6 @@ class MessageModel extends MessageEntity {
       status: entity.status,
       mediaUrl: entity.mediaUrl,
       size: entity.size,
-      isImportant: entity.isImportant,
     );
   }
 }

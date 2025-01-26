@@ -14,7 +14,7 @@ class ChatViewConsumer extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<ChatCubit, ChatState>(
       listener: (context, state) {
-        if (state is ChatUsersError) {
+        if (state is Faliure) {
           ScaffoldMessenger.of(context).showSnackBar(
             FailureSnackBar(
                 context: context,
