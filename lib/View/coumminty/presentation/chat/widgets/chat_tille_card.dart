@@ -55,9 +55,8 @@ class ChatTile extends StatelessWidget {
                   padding: EdgeInsets.all(12.r),
                   child: Row(
                     children: [
-                      // الصورة
                       CircleAvatar(
-                        radius: 30.r, // تكبير حجم الصورة
+                        radius: 30.r,
                         backgroundImage: user.imageUrl != null
                             ? NetworkImage(user.imageUrl!)
                             : null,
@@ -111,7 +110,6 @@ class ChatTile extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 12.w),
-
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [

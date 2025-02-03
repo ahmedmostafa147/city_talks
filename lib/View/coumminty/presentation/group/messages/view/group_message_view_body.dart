@@ -1,3 +1,4 @@
+import 'package:city_talks/View/coumminty/presentation/widgets/chat_bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,7 +8,6 @@ import '../../../../domain/entities/group_entity.dart';
 import '../../../../domain/entities/message_entity.dart';
 import '../../../widgets/chat_textfeild/chat_input_view.dart';
 import '../message_group_cubit/group_messages_cubit.dart';
-import 'messag_buble_group.dart';
 
 class GroupMessageViewBody extends StatelessWidget {
   final GroupEntity groupEntity;
@@ -46,7 +46,7 @@ class GroupMessageViewBody extends StatelessWidget {
                           final message = messages[index];
                           final isMe = message.senderId ==
                               sl<FirebaseAuthService>().getCurrentUser()!.uid;
-                          return MessageBubbleGroup(
+                          return ChatBubble(
                             message: message,
                             isMe: isMe,
                           );

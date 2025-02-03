@@ -51,3 +51,13 @@ class MessageRead extends GroupMessagesState {
   @override
   List<Object> get props => [messageId];
 }
+
+class GroupUnreadMessagesCountLoaded extends GroupMessagesState {
+  final int count;
+  const GroupUnreadMessagesCountLoaded(this.count);
+
+  @override
+  List<Object> get props => [count];
+}
+
+class GroupMessagesMarkedAsRead extends GroupMessagesState {}

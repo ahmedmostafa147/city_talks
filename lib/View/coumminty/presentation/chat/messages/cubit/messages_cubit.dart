@@ -42,6 +42,7 @@ class MessagesCubit extends Cubit<MessagesState> {
             }, (messages) {
               if (_messages != messages) {
                 _messages = messages;
+
                 log('Messages loaded successfully: ${messages.length} messages');
                 emit(MessagesLoaded(_messages));
               }
@@ -86,6 +87,9 @@ class MessagesCubit extends Cubit<MessagesState> {
       );
     } catch (e) {
       _messages.remove(messageEntity);
+      final failedMessage =
+          messageEntity.copyWith(status: MessageStatus.failed);
+      _messages.insert(0, failedMessage);
       log('Error in sendMessage: $e');
       emit(MessagesError(e.toString()));
     }
@@ -119,22 +123,21 @@ class MessagesCubit extends Cubit<MessagesState> {
     await sendMessage(messageEntity: messageEntity, chat: chatEntity);
   }
 
-  Future<void> markAsDelivered(String messageId) async {
-    try {
-      await iMessageRepository.markAsDelivered(messageId);
-      log('Message marked as delivered: $messageId');
-      emit(MessageStatusUpdated(messageId, MessageStatus.delivered));
-    } catch (e) {
-      log('Error in markAsDelivered: $e');
-      emit(MessagesError('Failed to mark message as delivered.'));
-    }
-  }
-
   Future<void> markAsRead(String messageId) async {
     try {
       await iMessageRepository.markAsRead(messageId);
       log('Message marked as read: $messageId');
-      emit(MessageStatusUpdated(messageId, MessageStatus.read));
+
+      // تحديث حالة الرسالة في القائمة المحلية
+      final messageIndex = _messages.indexWhere((msg) => msg.id == messageId);
+      if (messageIndex != -1) {
+        final updatedMessage = _messages[messageIndex].copyWith(
+          status: MessageStatus.read,
+          isRead: true,
+        );
+        _messages[messageIndex] = updatedMessage;
+        emit(MessagesLoaded(List.from(_messages)));
+      }
     } catch (e) {
       log('Error in markAsRead: $e');
       emit(MessagesError('Failed to mark message as read.'));

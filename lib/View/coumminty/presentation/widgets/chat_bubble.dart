@@ -8,14 +8,14 @@ import '../../domain/entities/message_entity.dart';
 import 'message_status_helper.dart';
 
 class ChatBubble extends StatelessWidget {
-  final MessageEntity message;
+  final dynamic message;
   final bool isMe;
 
   const ChatBubble({
-    Key? key,
+    super.key,
     required this.message,
     required this.isMe,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +50,7 @@ class DismissibleBubble extends StatelessWidget {
       key: key!,
       direction:
           isMe ? DismissDirection.endToStart : DismissDirection.startToEnd,
-      onDismissed: (direction) {
-        // Handle dismiss action (e.g., delete message)
-      },
+      onDismissed: (direction) {},
       background: Container(
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
         color: Colors.red,
@@ -71,7 +69,7 @@ class DismissibleBubble extends StatelessWidget {
 }
 
 class ChatBubbleContainer extends StatelessWidget {
-  final MessageEntity message;
+  final dynamic message;
   final bool isMe;
 
   const ChatBubbleContainer({
@@ -125,7 +123,7 @@ class ChatBubbleContainer extends StatelessWidget {
 }
 
 class MessageContent extends StatelessWidget {
-  final MessageEntity message;
+  final dynamic message;
   final Color textColor;
 
   const MessageContent({
@@ -163,7 +161,7 @@ class MessageContent extends StatelessWidget {
 }
 
 class MessageFooter extends StatelessWidget {
-  final MessageEntity message;
+  final dynamic message;
   final bool isMe;
 
   const MessageFooter({
@@ -189,7 +187,8 @@ class MessageFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        MessageStatusIcon(status: message.status, iconColor: iconColor),
+        if (isMe)
+          MessageStatusIcon(status: message.status, iconColor: iconColor),
       ],
     );
   }

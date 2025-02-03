@@ -73,6 +73,7 @@ class MessageViewBody extends StatelessWidget {
                           final message = messages[index];
                           final isMe = message.senderId ==
                               sl<FirebaseAuthService>().getCurrentUser()!.uid;
+
                           return ChatBubble(
                             message: message,
                             isMe: isMe,

@@ -56,8 +56,9 @@ class GroupMessagesCubit extends Cubit<GroupMessagesState> {
     emit(GroupMessagesLoaded(List.from(_messages)));
 
     try {
-      final result = await iGroupMessagesRepository.createGroupMessage(
-        groupMessage: messageEntity,
+      final result = await iGroupMessagesRepository.sendGroupMessage(
+        groupId: groupId,
+        message: messageEntity,
       );
 
       result.fold(
@@ -84,14 +85,105 @@ class GroupMessagesCubit extends Cubit<GroupMessagesState> {
     if (messageContent.isEmpty) return;
 
     final messageEntity = GroupMessageEntity(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        groupId: groupId,
-        content: messageContent,
-        senderId: currentUserId,
-        timestamp: DateTime.now(),
-        status: MessageGroupStatus.sent);
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      groupId: groupId,
+      content: messageContent,
+      senderId: currentUserId,
+      timestamp: DateTime.now(),
+      status: MessageGroupStatus.sending,
+    );
 
     await sendGroupMessage(messageEntity: messageEntity, groupId: groupId);
+  }
+
+  Future<void> markAsDelivered(String messageId, String groupId) async {
+    try {
+      await iGroupMessagesRepository.markAsDelivered(messageId, groupId);
+      log('Message marked as delivered: $messageId');
+
+      // تحديث حالة الرسالة في القائمة المحلية
+      final messageIndex = _messages.indexWhere((msg) => msg.id == messageId);
+      if (messageIndex != -1) {
+        final updatedMessage = _messages[messageIndex].copyWith(
+          status: MessageGroupStatus.delivered,
+        );
+        _messages[messageIndex] = updatedMessage;
+        emit(GroupMessagesLoaded(List.from(_messages)));
+      }
+    } catch (e) {
+      log('Error in markAsDelivered: $e');
+      emit(GroupMessagesError('Failed to mark message as delivered.'));
+    }
+  }
+
+  Future<void> markAsRead(String messageId, String groupId) async {
+    try {
+      await iGroupMessagesRepository.markAsRead(messageId, groupId);
+      log('Message marked as read: $messageId');
+
+      // تحديث حالة الرسالة في القائمة المحلية
+      final messageIndex = _messages.indexWhere((msg) => msg.id == messageId);
+      if (messageIndex != -1) {
+        final updatedMessage = _messages[messageIndex].copyWith(
+          status: MessageGroupStatus.read,
+        );
+        _messages[messageIndex] = updatedMessage;
+        emit(GroupMessagesLoaded(List.from(_messages)));
+      }
+    } catch (e) {
+      log('Error in markAsRead: $e');
+      emit(GroupMessagesError('Failed to mark message as read.'));
+    }
+  }
+
+  Future<void> loadUnreadMessagesCount(String groupId) async {
+    try {
+      final result = await iGroupMessagesRepository.getUnreadMessagesCount(
+        groupId,
+        currentUserId,
+      );
+
+      if (!isClosed) {
+        result.fold(
+          (failure) {
+            log('Error in loadUnreadMessagesCount: ${failure.message}');
+            emit(GroupMessagesError(failure.message));
+          },
+          (count) {
+            log('Unread messages count loaded: $count');
+            emit(GroupUnreadMessagesCountLoaded(count));
+          },
+        );
+      }
+    } catch (e) {
+      if (!isClosed) {
+        log('Error in loadUnreadMessagesCount: $e');
+        emit(GroupMessagesError('Failed to load unread messages count.'));
+      }
+    }
+  }
+
+  Future<void> markMessagesAsRead(String groupId) async {
+    try {
+      final result = await iGroupMessagesRepository.markMessagesAsRead(
+        groupId,
+        currentUserId,
+      );
+
+      result.fold(
+        (failure) {
+          log('Error in markMessagesAsRead: ${failure.message}');
+          emit(GroupMessagesError(failure.message));
+        },
+        (_) {
+          log('Messages marked as read for group: $groupId');
+          emit(GroupMessagesMarkedAsRead());
+        },
+      );
+    } catch (e) {
+      log('Error in markMessagesAsRead: $e');
+      emit(GroupMessagesError('Failed to mark messages as read.'));
+    }
   }
 
   @override

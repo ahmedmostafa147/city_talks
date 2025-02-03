@@ -26,34 +26,24 @@ class MessageFirestore implements MessageService {
       final messageRef = chatRef.collection(messagePath).doc(message.id);
 
       final messageMap = message.toMap();
-      messageMap['timestamp'] =
-          FieldValue.serverTimestamp(); // تأكيد على استخدام serverTimestamp
+      messageMap['timestamp'] = FieldValue.serverTimestamp();
 
+      // تحديث حالة الرسالة إلى "جاري الارسال"
+      messageMap['status'] = MessageStatus.sending.toString().split('.').last;
       await messageRef.set(messageMap);
 
-      final snapshot = await messageRef.get();
-      if (snapshot.exists) {
-        log('Message added to Firestore: ${snapshot.id}');
-      } else {
-        log('Failed to add message to Firestore');
-      }
-
+      // تحديث حالة الرسالة إلى "تم الارسال"
       await messageRef.update({
         'status': MessageStatus.sent.toString().split('.').last,
       });
 
-      // Update chat's last message with the sent status
+      // تحديث آخر رسالة في الدردشة
       await chatRef.update({
         'lastMessage': {
           ...messageMap,
           'status': MessageStatus.sent.toString().split('.').last
         },
         'updatedAt': FieldValue.serverTimestamp(),
-      });
-
-      log('Message sent successfully: ${message.content}');
-      await messageRef.update({
-        'status': MessageStatus.sent.toString().split('.').last,
       });
     } catch (e) {
       log('Error in sendMessage: $e', error: e, stackTrace: StackTrace.current);
@@ -108,7 +98,6 @@ class MessageFirestore implements MessageService {
       await _firestore.collection('messages').doc(messageId).update({
         'status': MessageStatus.delivered.toString().split('.').last,
       });
-      log('Message marked as delivered: $messageId');
     } catch (e) {
       log('Error in markAsDelivered: $e');
       throw CustomException(message: 'Failed to mark message as delivered.');
@@ -119,9 +108,12 @@ class MessageFirestore implements MessageService {
   Future<void> markAsRead(String messageId) async {
     try {
       await _firestore.collection('messages').doc(messageId).update({
-        'status': MessageStatus.read.toString().split('.').last,
+        'isRead': true,
+        'status': MessageStatus.read
+            .toString()
+            .split('.')
+            .last, // تحديث الحالة تلقائيًا
       });
-      log('Message marked as read: $messageId');
     } catch (e) {
       log('Error in markAsRead: $e');
       throw CustomException(message: 'Failed to mark message as read.');
@@ -138,9 +130,16 @@ class MessageFirestore implements MessageService {
           .get();
 
       for (final doc in snapshot.docs) {
-        await doc.reference.update({'isRead': true});
+        await doc.reference.update({
+          'isRead': true,
+          'status': MessageStatus.read
+              .toString()
+              .split('.')
+              .last, // تحديث الحالة تلقائيًا
+        });
       }
     } catch (e) {
+      log('Error in markMessagesAsRead: $e');
       throw CustomException(message: 'Failed to mark messages as read: $e');
     }
   }
@@ -154,7 +153,6 @@ class MessageFirestore implements MessageService {
           .where('isRead', isEqualTo: false)
           .get();
 
-      log('Unread messages count: ${snapshot.docs.length}');
       return snapshot.docs.length;
     } catch (e) {
       log('Error in getUnreadMessagesCount: $e');

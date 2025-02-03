@@ -39,4 +39,19 @@ abstract class IGroupMessageRepository {
   Stream<Either<Failure, List<GroupMessageEntity>>> getGroupMessages({
     required String groupId,
   });
+  Future<Either<Failure, void>> sendGroupMessage({
+    required String groupId,
+    required GroupMessageEntity message,
+  });
+
+  Future<Either<Failure, void>> markAsDelivered(
+      String messageId, String groupId);
+
+  Future<Either<Failure, void>> markAsRead(String messageId, String groupId);
+
+  Future<Either<Failure, void>> markMessagesAsRead(
+      String groupId, String userId);
+
+  Future<Either<Failure, int>> getUnreadMessagesCount(
+      String groupId, String userId);
 }
