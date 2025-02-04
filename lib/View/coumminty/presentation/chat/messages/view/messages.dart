@@ -1,5 +1,6 @@
 import 'package:city_talks/View/coumminty/presentation/chat/messages/view/message_view_body.dart';
 
+import '../../../../data/source/message_local_data_source.dart';
 import '../../../../domain/entities/chat_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,21 +26,25 @@ class MessagesView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (chatEntity == null) {
       return Scaffold(
-          appBar: AppBar(
-            title: Text(user.name),
-          ),
-          body: NoChatWidget(
-            user: user,
-          ));
+        appBar: AppBar(
+          title: Text(user.name),
+        ),
+        body: NoChatWidget(
+          user: user,
+        ),
+      );
     }
 
     return BlocProvider(
-        create: (context) => MessagesCubit(
-              iMessageRepository: sl<IMessageRepository>(),
-              firebaseAuthService: sl<FirebaseAuthService>(),
-            )..loadMessages(chat: chatEntity!),
-        child: MessageViewBody(
-          user: user,
-        ));
+      create: (context) => MessagesCubit(
+        iMessageRepository: sl<IMessageRepository>(),
+        firebaseAuthService: sl<FirebaseAuthService>(),
+        localDataSource:
+            sl<MessageLocalDataSource>(), // استخدم dependency injection
+      )..loadMessages(chat: chatEntity!), // تحميل الرسائل المحلية أولاً
+      child: MessageViewBody(
+        user: user,
+      ),
+    );
   }
 }

@@ -1,14 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'View/auth/data/repos/auth_repo_impl.dart';
 import 'View/auth/domain/repo/auth_repo.dart';
+import 'View/coumminty/data/model/chat_model.dart';
+import 'View/coumminty/data/model/group_message_model.dart';
+import 'View/coumminty/data/model/group_model.dart';
+import 'View/coumminty/data/model/message_model.dart';
 import 'View/coumminty/data/repos/chat_repo_impl.dart';
 import 'View/coumminty/data/repos/group_messages_repo.dart';
 import 'View/coumminty/data/repos/group_repo_impl.dart';
 import 'View/coumminty/data/repos/message_repo_impl.dart';
+import 'View/coumminty/data/source/message_local_data_source.dart';
 import 'View/coumminty/domain/repo/comunity_repo.dart';
 import 'View/coumminty/domain/repo/group_repo.dart';
 
@@ -32,6 +38,9 @@ Future<void> init() async {
   // Initializing Firebase Instances
   _initFirebaseInstances();
 
+  // Initializing Hive
+  await _initHive();
+
   // Registering Utilities
   _registerUtilities();
 
@@ -54,6 +63,23 @@ void _initFirebaseInstances() {
   sl.registerLazySingleton(() => FirebaseFirestore.instance);
 }
 
+// Hive Initialization
+Future<void> _initHive() async {
+  await Hive.initFlutter();
+
+  // Register Adapters
+  Hive.registerAdapter(MessageModelAdapter());
+  Hive.registerAdapter(ChatModelAdapter());
+  Hive.registerAdapter(GroupModelAdapter());
+  Hive.registerAdapter(GroupMessageModelAdapter());
+
+  // Open Boxes
+  await Hive.openBox<MessageModel>('messages');
+  await Hive.openBox<ChatModel>('chats');
+  await Hive.openBox<GroupModel>('groups');
+  await Hive.openBox<GroupMessageModel>('group_messages');
+}
+
 // Utilities Registration
 void _registerUtilities() {
   sl.registerLazySingleton(() => AppCache(sl<SharedPreferences>()));
@@ -67,6 +93,7 @@ void _registerServices() {
   sl.registerLazySingleton<MessageService>(() => MessageFirestore());
   sl.registerLazySingleton<GroupService>(() => GroupFirestore());
   sl.registerLazySingleton<GroupMessageService>(() => GroupMessageFirestore());
+  sl.registerLazySingleton(() => MessageLocalDataSource());
 }
 
 // Repositories Registration
@@ -80,6 +107,7 @@ void _registerRepositories() {
   sl.registerLazySingleton<IMessageRepository>(() => MessageRepoImpl(
         sl<MessageService>(),
         sl<ChatService>(),
+        MessageLocalDataSource(),
       ));
   sl.registerLazySingleton<IGroupRepository>(() => GroupRepositoryImpl(
         sl<GroupService>(),

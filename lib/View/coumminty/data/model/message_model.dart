@@ -1,37 +1,69 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:hive/hive.dart';
 import '../../domain/entities/message_entity.dart';
 
-class MessageModel extends MessageEntity {
-  const MessageModel({
-    required super.id,
-    required super.chatId,
-    required super.content,
-    required super.senderId,
-    required super.receiverId,
-    required super.timestamp,
-    required super.isRead,
-    required super.type,
-    required super.status,
-    super.mediaUrl,
-    super.size,
-  });
+part 'message_model.g.dart';
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'chatId': chatId,
-      'senderId': senderId,
-      'receiverId': receiverId,
-      'content': content,
-      'timestamp': FieldValue.serverTimestamp(),
-      'isRead': isRead,
-      'type': type.toString().split('.').last,
-      'status': status.toString().split('.').last,
-      'mediaUrl': mediaUrl,
-      'size': size,
-    };
-  }
+@HiveType(typeId: 0)
+class MessageModel extends MessageEntity {
+  @HiveField(0)
+  final String id;
+
+  @HiveField(1)
+  final String chatId;
+
+  @HiveField(2)
+  final String senderId;
+
+  @HiveField(3)
+  final String receiverId;
+
+  @HiveField(4)
+  final String content;
+
+  @HiveField(5)
+  final DateTime timestamp;
+
+  @HiveField(6)
+  final bool isRead;
+
+  @HiveField(7)
+  final MessageType type;
+
+  @HiveField(8)
+  late final MessageStatus status;
+
+  @HiveField(9)
+  final String? mediaUrl;
+
+  @HiveField(10)
+  final int? size;
+
+  MessageModel({
+    required this.id,
+    required this.chatId,
+    required this.senderId,
+    required this.receiverId,
+    required this.content,
+    required this.timestamp,
+    required this.isRead,
+    required this.type,
+    required this.status,
+    this.mediaUrl,
+    this.size,
+  }) : super(
+          id: id,
+          chatId: chatId,
+          senderId: senderId,
+          receiverId: receiverId,
+          content: content,
+          timestamp: timestamp,
+          isRead: isRead,
+          type: type,
+          status: status,
+          mediaUrl: mediaUrl,
+          size: size,
+        );
 
   factory MessageModel.fromMap(Map<String, dynamic> map) {
     DateTime parseTimestamp(dynamic value) {
@@ -44,19 +76,19 @@ class MessageModel extends MessageEntity {
     }
 
     return MessageModel(
-      id: map['id']?.toString() ?? '',
-      chatId: map['chatId']?.toString() ?? '',
-      senderId: map['senderId']?.toString() ?? '',
-      receiverId: map['receiverId']?.toString() ?? '',
-      content: map['content']?.toString() ?? '',
+      id: map['id'],
+      chatId: map['chatId'],
+      senderId: map['senderId'],
+      receiverId: map['receiverId'],
+      content: map['content'],
       timestamp: parseTimestamp(map['timestamp']),
       isRead: map['isRead'] ?? false,
       type: MessageType.values.firstWhere(
-        (e) => e.toString().split('.').last == (map['type'] ?? 'text'),
+        (e) => e.toString().split('.').last == map['type'],
         orElse: () => MessageType.text,
       ),
       status: MessageStatus.values.firstWhere(
-        (e) => e.toString().split('.').last == (map['status'] ?? 'sending'),
+        (e) => e.toString().split('.').last == map['status'],
         orElse: () => MessageStatus.sending,
       ),
       mediaUrl: map['mediaUrl'],
@@ -64,19 +96,51 @@ class MessageModel extends MessageEntity {
     );
   }
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'chatId': chatId,
+      'senderId': senderId,
+      'receiverId': receiverId,
+      'content': content,
+      'timestamp': timestamp.millisecondsSinceEpoch,
+      'isRead': isRead,
+      'type': type.toString().split('.').last,
+      'status': status.toString().split('.').last,
+      'mediaUrl': mediaUrl,
+      'size': size,
+    };
+  }
+
   factory MessageModel.fromEntity(MessageEntity entity) {
     return MessageModel(
       id: entity.id,
       chatId: entity.chatId,
-      content: entity.content,
       senderId: entity.senderId,
       receiverId: entity.receiverId,
+      content: entity.content,
       timestamp: entity.timestamp,
       isRead: entity.isRead,
       type: entity.type,
       status: entity.status,
       mediaUrl: entity.mediaUrl,
       size: entity.size,
+    );
+  }
+
+  MessageEntity toEntity() {
+    return MessageEntity(
+      id: id,
+      chatId: chatId,
+      senderId: senderId,
+      receiverId: receiverId,
+      content: content,
+      timestamp: timestamp,
+      isRead: isRead,
+      type: type,
+      status: status,
+      mediaUrl: mediaUrl,
+      size: size,
     );
   }
 }

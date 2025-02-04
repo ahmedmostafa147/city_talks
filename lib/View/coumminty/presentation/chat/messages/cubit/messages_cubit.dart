@@ -3,6 +3,8 @@ import 'dart:developer';
 
 import '../../../../../../core/utils/functions.dart';
 import '../../../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../../data/model/message_model.dart';
+import '../../../../data/source/message_local_data_source.dart';
 import '../../../../domain/entities/chat_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,6 +17,8 @@ part 'messages_state.dart';
 class MessagesCubit extends Cubit<MessagesState> {
   final IMessageRepository iMessageRepository;
   final FirebaseAuthService firebaseAuthService;
+  final MessageLocalDataSource localDataSource;
+
   late final String currentUserId;
   List<MessageEntity> _messages = [];
   StreamSubscription? _messagesSubscription;
@@ -23,6 +27,7 @@ class MessagesCubit extends Cubit<MessagesState> {
   MessagesCubit({
     required this.iMessageRepository,
     required this.firebaseAuthService,
+    required this.localDataSource,
   }) : super(MessagesInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
   }
@@ -31,8 +36,15 @@ class MessagesCubit extends Cubit<MessagesState> {
     if (_isClosed) return;
     emit(MessagesLoading());
     try {
-      _messagesSubscription?.cancel();
+      // 1. تحميل الرسائل المحلية أولاً
+      final localMessages = localDataSource.getMessages(chat.chatId);
+      if (localMessages.isNotEmpty) {
+        _messages = localMessages.map((model) => model.toEntity()).toList();
+        emit(MessagesLoaded(_messages));
+      }
 
+      // 2. الاشتراك في الرسائل القادمة من الخادم
+      _messagesSubscription?.cancel();
       _messagesSubscription = iMessageRepository.getMessages(chat: chat).listen(
         (event) {
           if (!isClosed) {
@@ -42,6 +54,11 @@ class MessagesCubit extends Cubit<MessagesState> {
             }, (messages) {
               if (_messages != messages) {
                 _messages = messages;
+
+                // 3. حفظ الرسائل الجديدة محليًا
+                for (final message in messages) {
+                  localDataSource.saveMessage(MessageModel.fromEntity(message));
+                }
 
                 log('Messages loaded successfully: ${messages.length} messages');
                 emit(MessagesLoaded(_messages));
@@ -62,10 +79,16 @@ class MessagesCubit extends Cubit<MessagesState> {
   }) async {
     if (isClosed) return;
 
+    // 1. إضافة الرسالة إلى القائمة المحلية
     _messages.insert(0, messageEntity);
     emit(MessagesLoaded(List.from(_messages)));
 
+    // 2. حفظ الرسالة محليًا
+    final messageModel = MessageModel.fromEntity(messageEntity);
+    await localDataSource.saveMessage(messageModel);
+
     try {
+      // 3. إرسال الرسالة إلى الخادم
       final result = await iMessageRepository.sendMessage(
         chat: chat,
         message: messageEntity,
@@ -81,6 +104,10 @@ class MessagesCubit extends Cubit<MessagesState> {
           final updatedMessage =
               messageEntity.copyWith(status: MessageStatus.sent);
           _messages[0] = updatedMessage;
+
+          // 4. تحديث الرسالة المحلية بعد الإرسال الناجح
+          localDataSource.saveMessage(MessageModel.fromEntity(updatedMessage));
+
           log('Message sent successfully: ${messageEntity.content}');
           emit(MessagesLoaded(List.from(_messages)));
         },
@@ -90,6 +117,10 @@ class MessagesCubit extends Cubit<MessagesState> {
       final failedMessage =
           messageEntity.copyWith(status: MessageStatus.failed);
       _messages.insert(0, failedMessage);
+
+      // 5. حفظ الرسالة الفاشلة محليًا
+      localDataSource.saveMessage(MessageModel.fromEntity(failedMessage));
+
       log('Error in sendMessage: $e');
       emit(MessagesError(e.toString()));
     }

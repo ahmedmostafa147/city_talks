@@ -1,20 +1,68 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:hive/hive.dart';
 import '../../domain/entities/group_entity.dart';
 import 'group_message_model.dart';
 
+part 'group_model.g.dart';
+
+@HiveType(typeId: 3)
 class GroupModel extends GroupEntity {
-  const GroupModel({
-    required super.id,
-    required super.name,
-    required super.description,
-    required super.adminId,
-    required super.membersWithRoles,
-    required super.createdAt, // DateTime
-    super.lastMessage,
-    super.isPublic = true,
-    super.maxMembers = 100,
-  });
+  @HiveField(0)
+  @override
+  final String id;
+
+  @HiveField(1)
+  @override
+  final String name;
+
+  @HiveField(2)
+  @override
+  final String description;
+
+  @HiveField(3)
+  @override
+  final String adminId;
+
+  @HiveField(4)
+  @override
+  final Map<String, String> membersWithRoles;
+
+  @HiveField(5)
+  @override
+  final DateTime createdAt;
+
+  @HiveField(6)
+  @override
+  final GroupMessageModel? lastMessage;
+
+  @HiveField(7)
+  @override
+  final bool isPublic;
+
+  @HiveField(8)
+  @override
+  final int maxMembers;
+
+  GroupModel({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.adminId,
+    required this.membersWithRoles,
+    required this.createdAt,
+    this.lastMessage,
+    this.isPublic = true,
+    this.maxMembers = 100,
+  }) : super(
+          id: id,
+          name: name,
+          description: description,
+          adminId: adminId,
+          membersWithRoles: membersWithRoles,
+          createdAt: createdAt,
+          lastMessage: lastMessage,
+          isPublic: isPublic,
+          maxMembers: maxMembers,
+        );
 
   Map<String, dynamic> toMap() {
     return {
@@ -23,56 +71,26 @@ class GroupModel extends GroupEntity {
       'description': description,
       'adminId': adminId,
       'membersWithRoles': membersWithRoles,
-      'createdAt': FieldValue.serverTimestamp(),
-      'lastMessage': lastMessage != null
-          ? GroupMessageModel.fromEntity(lastMessage!).toMap()
-          : null,
+      'createdAt': createdAt.millisecondsSinceEpoch,
+      'lastMessage': lastMessage?.toMap(),
       'isPublic': isPublic,
       'maxMembers': maxMembers,
     };
   }
 
   factory GroupModel.fromMap(Map<String, dynamic> map, String id) {
-    DateTime parseTimestamp(dynamic value) {
-      if (value is Timestamp) {
-        return value.toDate(); // تحويل Timestamp إلى DateTime
-      } else if (value is int) {
-        return DateTime.fromMillisecondsSinceEpoch(value);
-      }
-      return DateTime.now(); // قيمة افتراضية إذا كان الحقل مفقودًا
-    }
-
     return GroupModel(
       id: id,
-      name: map['name'] ?? 'No Name', // قيمة افتراضية إذا كان الحقل مفقودًا
-      description: map['description'] ?? 'No Description', // قيمة افتراضية
-      adminId: map['adminId'] ?? '', // قيمة افتراضية
+      name: map['name'] ?? 'No Name',
+      description: map['description'] ?? 'No Description',
+      adminId: map['adminId'] ?? '',
       membersWithRoles: Map<String, String>.from(map['membersWithRoles'] ?? {}),
-      createdAt:
-          parseTimestamp(map['createdAt']), // تحويل Timestamp إلى DateTime
+      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] ?? 0),
       lastMessage: map['lastMessage'] != null
-          ? GroupMessageModel.fromJson(
-              map['lastMessage']) // استخدام GroupMessageModel.fromJson
+          ? GroupMessageModel.fromMap(map['lastMessage'])
           : null,
-      isPublic: map['isPublic'] ?? true, // قيمة افتراضية
-      maxMembers: map['maxMembers'] ?? 100, // قيمة افتراضية
-    );
-  }
-
-  factory GroupModel.fromJson(Map<String, dynamic> json) {
-    return GroupModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? 'No Name',
-      description: json['description'] ?? 'No Description',
-      adminId: json['adminId'] ?? '',
-      membersWithRoles:
-          Map<String, String>.from(json['membersWithRoles'] ?? {}),
-      createdAt: json['createdAt'],
-      lastMessage: json['lastMessage'] != null
-          ? GroupMessageModel.fromJson(json['lastMessage'])
-          : null,
-      isPublic: json['isPublic'] ?? true,
-      maxMembers: json['maxMembers'] ?? 100,
+      isPublic: map['isPublic'] ?? true,
+      maxMembers: map['maxMembers'] ?? 100,
     );
   }
 
@@ -84,7 +102,9 @@ class GroupModel extends GroupEntity {
       adminId: entity.adminId,
       membersWithRoles: entity.membersWithRoles,
       createdAt: entity.createdAt,
-      lastMessage: entity.lastMessage,
+      lastMessage: entity.lastMessage != null
+          ? GroupMessageModel.fromEntity(entity.lastMessage!)
+          : null,
       isPublic: entity.isPublic,
       maxMembers: entity.maxMembers,
     );

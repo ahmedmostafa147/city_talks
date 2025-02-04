@@ -24,17 +24,14 @@ class GroupMessageFirestore extends GroupMessageService {
       final messageMap = message.toJson();
       messageMap['timestamp'] = FieldValue.serverTimestamp();
 
-      // تحديث حالة الرسالة إلى "جاري الارسال"
       messageMap['status'] =
           MessageGroupStatus.sending.toString().split('.').last;
       await messageRef.set(messageMap);
 
-      // تحديث حالة الرسالة إلى "تم الارسال"
       await messageRef.update({
         'status': MessageGroupStatus.sent.toString().split('.').last,
       });
 
-      // تحديث آخر رسالة في الجروب
       await groupRef.update({
         'lastMessage': {
           ...messageMap,
@@ -42,8 +39,6 @@ class GroupMessageFirestore extends GroupMessageService {
         },
         'updatedAt': FieldValue.serverTimestamp(),
       });
-
-      log('Group message sent successfully: ${message.content}');
     } catch (e) {
       log('Error in sendGroupMessage: $e',
           error: e, stackTrace: StackTrace.current);
@@ -76,6 +71,8 @@ class GroupMessageFirestore extends GroupMessageService {
         }).toList();
       });
     } catch (e) {
+      log('Error in getGroupMessages: $e',
+          error: e, stackTrace: StackTrace.current);
       throw CustomException(
           message: 'An error occurred while fetching group messages: $e');
     }
@@ -90,7 +87,6 @@ class GroupMessageFirestore extends GroupMessageService {
           .update({
         'status': MessageGroupStatus.delivered.toString().split('.').last,
       });
-      log('Group message marked as delivered: $messageId');
     } catch (e) {
       log('Error in markAsDelivered: $e');
       throw CustomException(
@@ -107,7 +103,6 @@ class GroupMessageFirestore extends GroupMessageService {
           .update({
         'status': MessageGroupStatus.read.toString().split('.').last,
       });
-      log('Group message marked as read: $messageId');
     } catch (e) {
       log('Error in markAsRead: $e');
       throw CustomException(message: 'Failed to mark group message as read.');

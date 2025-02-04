@@ -33,13 +33,13 @@ class ChatFirestore implements ChatService {
   }
 
   @override
-  Future<List<AuthUserModel>> loadUsersWithoutChat({
+  Future<List<AuthUserModel>> loadAvailableUsers({
     required String path,
     required String currentUserId,
   }) async {
     try {
       final chatsSnapshot = await _firestore
-          .collection('chats')
+          .collection(path)
           .where('participants', arrayContains: currentUserId)
           .get();
 
@@ -52,7 +52,10 @@ class ChatFirestore implements ChatService {
 
       usersWithChat.remove(currentUserId);
 
-      final allUsersSnapshot = await _firestore.collection(path).get();
+      final allUsersSnapshot = await _firestore
+          .collection(path)
+          .where(FieldPath.documentId, whereNotIn: usersWithChat.toList())
+          .get();
 
       final users = allUsersSnapshot.docs
           .map((doc) => AuthUserModel.fromJson(doc.data()))
@@ -68,34 +71,27 @@ class ChatFirestore implements ChatService {
   }
 
   @override
-  Stream<List<ChatModel>> streamUserChats({
+  Stream<List<ChatModel>> getChats({
     required String uid,
     required String chatPath,
     required String userPath,
+    int limit = 20,
   }) {
     try {
       return _firestore
           .collection(chatPath)
           .where('participants', arrayContains: uid)
           .orderBy('updatedAt', descending: true)
+          .limit(limit)
           .snapshots()
           .map((chatSnapshot) {
         return chatSnapshot.docs.map((doc) {
           final data = doc.data();
-          log('Raw chat data: $data');
-          try {
-            if (!data.containsKey('chatId')) {
-              data['chatId'] = doc.id;
-            }
-            return ChatModel.fromMap(data);
-          } catch (e) {
-            log('Error parsing chat data: $e for document ${doc.id}');
-            rethrow;
-          }
+          return ChatModel.fromMap(data);
         }).toList();
       });
     } catch (e, stackTrace) {
-      log("Error in streamUserChats: $e", stackTrace: stackTrace);
+      log("Error in getChats: $e", stackTrace: stackTrace);
       throw CustomException(message: e.toString());
     }
   }
@@ -116,8 +112,6 @@ class ChatFirestore implements ChatService {
       };
 
       await chatDoc.set(chatData, SetOptions(merge: true));
-
-      log('Chat created/updated successfully: $chatId');
     } catch (e) {
       log('Error in createChatIfNotExists: $e',
           error: e, stackTrace: StackTrace.current);

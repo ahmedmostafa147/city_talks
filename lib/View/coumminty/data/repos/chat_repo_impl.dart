@@ -27,7 +27,7 @@ class ChatRepoImpl implements IChatRepository {
 
       return right(user);
     } on CustomException catch (e) {
-      log("Error in loadUser: $e");
+      log("CustomException in loadUser: ${e.message}");
       return left(ServerFailure("An error occurred while loading user."));
     } catch (e) {
       log("Unexpected error in loadUser: $e");
@@ -40,7 +40,7 @@ class ChatRepoImpl implements IChatRepository {
     required String currentUserId,
   }) async {
     try {
-      final result = await _chatService.loadUsersWithoutChat(
+      final result = await _chatService.loadAvailableUsers(
         path: EndPoints.users,
         currentUserId: currentUserId,
       );
@@ -57,7 +57,7 @@ class ChatRepoImpl implements IChatRepository {
     required String uid,
   }) async* {
     try {
-      final usersStream = _chatService.streamUserChats(
+      final usersStream = _chatService.getChats(
         uid: uid,
         chatPath: EndPoints.chats,
         userPath: EndPoints.users,

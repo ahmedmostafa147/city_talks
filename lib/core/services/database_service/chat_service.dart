@@ -8,12 +8,12 @@ abstract class ChatService {
     required String uid,
   });
 
-  Future<List<AuthUserModel>> loadUsersWithoutChat({
+  Future<List<AuthUserModel>> loadAvailableUsers({
     required String path,
     required String currentUserId,
   });
 
-  Stream<List<ChatModel>> streamUserChats({
+  Stream<List<ChatModel>> getChats({
     required String uid,
     required String chatPath,
     required String userPath,

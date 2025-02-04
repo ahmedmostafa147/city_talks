@@ -8,6 +8,7 @@ import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/utils/functions.dart';
 import '../../../../../injection_container.dart';
 import '../../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../data/source/message_local_data_source.dart';
 import '../../../domain/entities/chat_entity.dart';
 import '../../../domain/repo/comunity_repo.dart';
 import '../../widgets/message_status_helper.dart';
@@ -31,6 +32,7 @@ class ChatTile extends StatelessWidget {
       create: (context) => MessagesCubit(
         iMessageRepository: sl<IMessageRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
+         localDataSource: MessageLocalDataSource(),
       )..loadUnreadMessagesCount(chat.chatId),
       child: BlocBuilder<MessagesCubit, MessagesState>(
         builder: (context, state) {

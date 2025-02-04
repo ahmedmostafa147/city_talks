@@ -17,7 +17,6 @@ class GroupFirestore extends GroupService {
   }) async {
     try {
       await _firestore.collection(path).doc(group.id).set(group.toMap());
-      log('Group created successfully with ID: ${group.id}');
     } catch (e) {
       throw CustomException(
           message: 'An error occurred. Please try again later $e');
@@ -35,8 +34,8 @@ class GroupFirestore extends GroupService {
 
       return snapshot.docs.map((doc) {
         final data = doc.data();
-        data['id'] = doc.id; // إضافة id إلى البيانات
-        return GroupModel.fromMap(data, doc.id); // استخدام fromMap مع id
+        data['id'] = doc.id;
+        return GroupModel.fromMap(data, doc.id);
       }).toList();
     } catch (e) {
       throw CustomException(
@@ -60,7 +59,6 @@ class GroupFirestore extends GroupService {
         'user': user.toJson(),
         'role': role,
       });
-      log('Member added to group successfully');
     } catch (e) {
       throw CustomException(
           message: 'An error occurred. Please try again later $e');

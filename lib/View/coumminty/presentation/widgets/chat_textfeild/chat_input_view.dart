@@ -4,7 +4,7 @@ import 'package:record/record.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_dimensions.dart';
 import '../../../domain/entities/message_entity.dart';
-import 'voive_recorder.dart';
+import 'voice_recorder.dart';
 
 class ChatInputView extends StatefulWidget {
   final Function(String, MessageType, {String? mediaUrl, int? size})

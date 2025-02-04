@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../../injection_container.dart';
 import '../../../../../auth/domain/entites/auth_user_entites.dart';
+import '../../../../data/source/message_local_data_source.dart';
 import '../../../../domain/entities/message_entity.dart';
 import '../../../../domain/repo/comunity_repo.dart';
 import '../../../widgets/chat_textfeild/chat_input_view.dart';
@@ -47,6 +48,7 @@ class NoChatWidget extends StatelessWidget {
               create: (context) => MessagesCubit(
                 iMessageRepository: sl<IMessageRepository>(),
                 firebaseAuthService: sl<FirebaseAuthService>(),
+                localDataSource: MessageLocalDataSource(),
               ),
               child: Expanded(
                 child: Builder(builder: (context) {

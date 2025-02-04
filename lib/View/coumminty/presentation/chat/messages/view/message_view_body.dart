@@ -39,52 +39,53 @@ class MessageViewBody extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-              child: BlocConsumer<MessagesCubit, MessagesState>(
-            listener: (context, state) {
-              if (state is MessagesError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.errorMessage)),
-                );
-              }
-            },
-            builder: (context, state) {
-              if (state is MessagesLoading) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (state is MessagesError) {
-                return Center(child: Text(state.errorMessage));
-              } else if (state is MessagesLoaded) {
-                final messages = state.messages;
-
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  scrollController.animateTo(
-                    0.0,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
+            child: BlocConsumer<MessagesCubit, MessagesState>(
+              listener: (context, state) {
+                if (state is MessagesError) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(state.errorMessage)),
                   );
-                });
+                }
+              },
+              builder: (context, state) {
+                if (state is MessagesLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is MessagesError) {
+                  return Center(child: Text(state.errorMessage));
+                } else if (state is MessagesLoaded) {
+                  final messages = state.messages;
 
-                return messages.isEmpty
-                    ? const Center(child: Text("No messages yet."))
-                    : ListView.builder(
-                        controller: scrollController,
-                        reverse: true,
-                        itemCount: messages.length,
-                        itemBuilder: (context, index) {
-                          final message = messages[index];
-                          final isMe = message.senderId ==
-                              sl<FirebaseAuthService>().getCurrentUser()!.uid;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    scrollController.animateTo(
+                      0.0,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                    );
+                  });
 
-                          return ChatBubble(
-                            message: message,
-                            isMe: isMe,
-                          );
-                        },
-                      );
-              } else {
-                return const Center(child: Text("Something went wrong."));
-              }
-            },
-          )),
+                  return messages.isEmpty
+                      ? const Center(child: Text("لا توجد رسائل بعد."))
+                      : ListView.builder(
+                          controller: scrollController,
+                          reverse: true,
+                          itemCount: messages.length,
+                          itemBuilder: (context, index) {
+                            final message = messages[index];
+                            final isMe = message.senderId ==
+                                sl<FirebaseAuthService>().getCurrentUser()!.uid;
+
+                            return ChatBubble(
+                              message: message,
+                              isMe: isMe,
+                            );
+                          },
+                        );
+                } else {
+                  return const Center(child: Text("حدث خطأ ما."));
+                }
+              },
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: ChatInputView(

@@ -1,26 +1,53 @@
+import 'package:hive/hive.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../domain/entities/chat_entity.dart';
 import 'message_model.dart';
 
+part 'chat_model.g.dart';
+
+@HiveType(typeId: 1)
 class ChatModel extends ChatEntity {
-  const ChatModel({
-    required super.chatId,
-    required super.participants,
-    required super.createdAt,
-    super.lastMessage,
-    super.updatedAt,
-  });
+  @HiveField(0)
+  @override
+  final String chatId;
+
+  @HiveField(1)
+  @override
+  final List<String> participants;
+
+  @HiveField(2)
+  @override
+  final DateTime createdAt;
+
+  @HiveField(3)
+  @override
+  late final MessageModel? lastMessage;
+
+  @HiveField(4)
+  @override
+  final DateTime? updatedAt;
+
+  ChatModel({
+    required this.chatId,
+    required this.participants,
+    required this.createdAt,
+    this.lastMessage,
+    this.updatedAt,
+  }) : super(
+          chatId: chatId,
+          participants: participants,
+          createdAt: createdAt,
+          lastMessage: lastMessage,
+          updatedAt: updatedAt,
+        );
 
   Map<String, dynamic> toMap() {
     return {
       'chatId': chatId,
       'participants': participants,
-      'createdAt': FieldValue.serverTimestamp(),
-      'lastMessage': lastMessage != null
-          ? MessageModel.fromEntity(lastMessage!).toMap()
-          : null,
-      'updatedAt': FieldValue.serverTimestamp(),
+      'createdAt': createdAt.millisecondsSinceEpoch,
+      'lastMessage': lastMessage?.toMap(),
+      'updatedAt': updatedAt?.millisecondsSinceEpoch,
     };
   }
 
@@ -47,7 +74,7 @@ class ChatModel extends ChatEntity {
   }
 
   factory ChatModel.fromJson(Map<String, dynamic> json) {
-    return ChatModel.fromMap(json); // استخدام fromMap مباشرةً
+    return ChatModel.fromMap(json);
   }
 
   factory ChatModel.fromEntity(ChatEntity entity) {
@@ -55,7 +82,9 @@ class ChatModel extends ChatEntity {
       chatId: entity.chatId,
       participants: entity.participants,
       createdAt: entity.createdAt,
-      lastMessage: entity.lastMessage,
+      lastMessage: entity.lastMessage != null
+          ? MessageModel.fromEntity(entity.lastMessage!)
+          : null,
       updatedAt: entity.updatedAt,
     );
   }
