@@ -10,10 +10,13 @@ import 'View/coumminty/data/model/chat_model.dart';
 import 'View/coumminty/data/model/group_message_model.dart';
 import 'View/coumminty/data/model/group_model.dart';
 import 'View/coumminty/data/model/message_model.dart';
+import 'View/coumminty/data/model/message_status_adapter.dart';
+import 'View/coumminty/data/model/message_type_adapter.dart';
 import 'View/coumminty/data/repos/chat_repo_impl.dart';
 import 'View/coumminty/data/repos/group_messages_repo.dart';
 import 'View/coumminty/data/repos/group_repo_impl.dart';
 import 'View/coumminty/data/repos/message_repo_impl.dart';
+import 'View/coumminty/data/source/chat_local_data_source.dart';
 import 'View/coumminty/data/source/message_local_data_source.dart';
 import 'View/coumminty/domain/repo/comunity_repo.dart';
 import 'View/coumminty/domain/repo/group_repo.dart';
@@ -72,12 +75,19 @@ Future<void> _initHive() async {
   Hive.registerAdapter(ChatModelAdapter());
   Hive.registerAdapter(GroupModelAdapter());
   Hive.registerAdapter(GroupMessageModelAdapter());
+  Hive.registerAdapter(MessageTypeAdapter());
+  Hive.registerAdapter(MessageStatusAdapter());
 
   // Open Boxes
-  await Hive.openBox<MessageModel>('messages');
+  final messageBox = await Hive.openBox<MessageModel>('messages');
+  final chatBox = await Hive.openBox<ChatModel>('chats');
+
   await Hive.openBox<ChatModel>('chats');
   await Hive.openBox<GroupModel>('groups');
   await Hive.openBox<GroupMessageModel>('group_messages');
+
+  sl.registerLazySingleton(() => MessageLocalDataSource(messageBox));
+  sl.registerLazySingleton(() => ChatLocalDataSource(chatBox));
 }
 
 // Utilities Registration
@@ -93,7 +103,6 @@ void _registerServices() {
   sl.registerLazySingleton<MessageService>(() => MessageFirestore());
   sl.registerLazySingleton<GroupService>(() => GroupFirestore());
   sl.registerLazySingleton<GroupMessageService>(() => GroupMessageFirestore());
-  sl.registerLazySingleton(() => MessageLocalDataSource());
 }
 
 // Repositories Registration
@@ -103,11 +112,12 @@ void _registerRepositories() {
       ));
   sl.registerLazySingleton<IChatRepository>(() => ChatRepoImpl(
         sl<ChatService>(),
+        sl<ChatLocalDataSource>(),
       ));
   sl.registerLazySingleton<IMessageRepository>(() => MessageRepoImpl(
         sl<MessageService>(),
         sl<ChatService>(),
-        MessageLocalDataSource(),
+        sl<MessageLocalDataSource>(),
       ));
   sl.registerLazySingleton<IGroupRepository>(() => GroupRepositoryImpl(
         sl<GroupService>(),

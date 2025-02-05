@@ -32,7 +32,7 @@ class ChatTile extends StatelessWidget {
       create: (context) => MessagesCubit(
         iMessageRepository: sl<IMessageRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
-         localDataSource: MessageLocalDataSource(),
+        localDataSource: sl<MessageLocalDataSource>(),
       )..loadUnreadMessagesCount(chat.chatId),
       child: BlocBuilder<MessagesCubit, MessagesState>(
         builder: (context, state) {

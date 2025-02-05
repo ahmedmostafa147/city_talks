@@ -48,7 +48,7 @@ class NoChatWidget extends StatelessWidget {
               create: (context) => MessagesCubit(
                 iMessageRepository: sl<IMessageRepository>(),
                 firebaseAuthService: sl<FirebaseAuthService>(),
-                localDataSource: MessageLocalDataSource(),
+                localDataSource: sl<MessageLocalDataSource>(),
               ),
               child: Expanded(
                 child: Builder(builder: (context) {

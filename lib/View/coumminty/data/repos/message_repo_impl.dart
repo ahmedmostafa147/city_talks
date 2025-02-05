@@ -31,14 +31,14 @@ class MessageRepoImpl implements IMessageRepository {
     required MessageEntity message,
   }) async {
     try {
-      // 1. Convert Entity to Model
+      // تحويل Entity إلى Model
       final messageModel = MessageModel.fromEntity(message);
 
-      // 2. Save locally with "sending" status
-      messageModel.status = MessageStatus.sending;
-      await _localDataSource.saveMessage(messageModel);
+      // حفظ محلي بحالة "sending"
+      final sendingModel = messageModel.copyWith(status: MessageStatus.sending);
+      await _localDataSource.saveMessage(sendingModel);
 
-      // 3. Create chat if not exists
+      // إنشاء الدردشة إذا لم تكن موجودة
       final chatId = createChatId(message.senderId, message.receiverId);
       await _chatService.createChatIfNotExists(
         chatId: chatId,
@@ -46,7 +46,7 @@ class MessageRepoImpl implements IMessageRepository {
         participants: [message.senderId, message.receiverId],
       );
 
-      // 4. Send to server
+      // إرسال إلى الخادم
       await _messageService.sendMessage(
         chatId: chatId,
         message: messageModel,
@@ -54,19 +54,20 @@ class MessageRepoImpl implements IMessageRepository {
         messagePath: EndPoints.messages,
       );
 
-      // 5. Update local status to "sent"
-      messageModel.status = MessageStatus.sent;
-      await _localDataSource.saveMessage(messageModel);
+      // تحديث الحالة محليًا إلى "sent"
+      final sentModel = messageModel.copyWith(status: MessageStatus.sent);
+      await _localDataSource.saveMessage(sentModel);
 
       return right(null);
     } on CustomException catch (e) {
-      // 6. Update local status to "failed"
-      final failedMessage = message.copyWith(status: MessageStatus.failed);
-      await _localDataSource
-          .saveMessage(MessageModel.fromEntity(failedMessage));
+      // في حالة الفشل، تحديث الحالة إلى "failed"
+      final failedModel = MessageModel.fromEntity(
+        message.copyWith(status: MessageStatus.failed),
+      );
+      await _localDataSource.saveMessage(failedModel);
       return left(ServerFailure(e.message));
     } catch (e, stackTrace) {
-      log("Unexpected error in sendMessage: $e", stackTrace: stackTrace);
+      log("Unexpected error: $e", stackTrace: stackTrace);
       return left(ServerFailure("An unexpected error occurred."));
     }
   }
@@ -76,32 +77,32 @@ class MessageRepoImpl implements IMessageRepository {
     required ChatEntity chat,
   }) async* {
     try {
-      // 1. Get local messages first
+      // جلب الرسائل المحلية أولًا
       final localMessages = _localDataSource.getMessages(chat.chatId);
       if (localMessages.isNotEmpty) {
         yield Right(localMessages.map((model) => model.toEntity()).toList());
       }
 
-      // 2. Subscribe to remote stream
+      // الاشتراك في تدفق الرسائل من الخادم
       final remoteStream = _messageService.streamMessages(
         chatId: chat.chatId,
         chatPath: EndPoints.chats,
         messagePath: EndPoints.messages,
       );
 
-      await for (final remoteMessages in remoteStream) {
-        // 3. Save new messages to local
-        for (final message in remoteMessages) {
-          if (message is MessageModel) {
-            await _localDataSource.saveMessage(message);
-          }
+      await for (final remoteEntities in remoteStream) {
+        // تحويل كل MessageEntity إلى MessageModel
+        final messageModels = remoteEntities.map((entity) {
+          return MessageModel.fromEntity(entity);
+        }).toList();
+
+        // حفظ النماذج محليًا
+        for (final model in messageModels) {
+          await _localDataSource.saveMessage(model);
         }
 
-        // 4. Emit updated messages
-        yield Right(remoteMessages
-            .map((message) =>
-                message is MessageModel ? message.toEntity() : message)
-            .toList());
+        // إصدار القائمة ك MessageEntity
+        yield Right(messageModels.map((model) => model.toEntity()).toList());
       }
     } catch (e) {
       yield Left(ServerFailure(e.toString()));

@@ -28,10 +28,10 @@ class MessageModel extends MessageEntity {
   final bool isRead;
 
   @HiveField(7)
-  final MessageType type;
+  final int typeIndex;
 
   @HiveField(8)
-  late final MessageStatus status;
+  final int statusIndex;
 
   @HiveField(9)
   final String? mediaUrl;
@@ -47,11 +47,13 @@ class MessageModel extends MessageEntity {
     required this.content,
     required this.timestamp,
     required this.isRead,
-    required this.type,
-    required this.status,
+    required MessageType type,
+    required MessageStatus status,
     this.mediaUrl,
     this.size,
-  }) : super(
+  })  : typeIndex = type.index,
+        statusIndex = status.index,
+        super(
           id: id,
           chatId: chatId,
           senderId: senderId,
@@ -64,6 +66,38 @@ class MessageModel extends MessageEntity {
           mediaUrl: mediaUrl,
           size: size,
         );
+
+  MessageType get type => MessageType.values[typeIndex];
+
+  MessageStatus get status => MessageStatus.values[statusIndex];
+
+  MessageModel copyWith({
+    String? id,
+    String? chatId,
+    String? senderId,
+    String? receiverId,
+    String? content,
+    DateTime? timestamp,
+    bool? isRead,
+    MessageType? type,
+    MessageStatus? status,
+    String? mediaUrl,
+    int? size,
+  }) {
+    return MessageModel(
+      id: id ?? this.id,
+      chatId: chatId ?? this.chatId,
+      senderId: senderId ?? this.senderId,
+      receiverId: receiverId ?? this.receiverId,
+      content: content ?? this.content,
+      timestamp: timestamp ?? this.timestamp,
+      isRead: isRead ?? this.isRead,
+      type: type ?? this.type,
+      status: status ?? this.status,
+      mediaUrl: mediaUrl ?? this.mediaUrl,
+      size: size ?? this.size,
+    );
+  }
 
   factory MessageModel.fromMap(Map<String, dynamic> map) {
     DateTime parseTimestamp(dynamic value) {

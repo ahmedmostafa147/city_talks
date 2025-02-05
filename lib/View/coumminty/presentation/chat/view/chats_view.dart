@@ -1,3 +1,4 @@
+import 'package:city_talks/View/coumminty/data/source/chat_local_data_source.dart';
 import 'package:city_talks/View/coumminty/domain/repo/comunity_repo.dart';
 import 'package:city_talks/View/coumminty/presentation/chat/widgets/chat_view_consumer.dart';
 import 'package:city_talks/View/coumminty/presentation/chat/widgets/custom_appbar_chat_view.dart';
@@ -19,6 +20,7 @@ class ChatView extends StatelessWidget {
         sl<IMessageRepository>(),
         iChatRepository: sl<IChatRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
+        chatLocalDataSource: sl<ChatLocalDataSource>(),
       )..streamChatUsers(),
       child: Scaffold(
         appBar: CustomAppBarChatView(title: 'Chats'),

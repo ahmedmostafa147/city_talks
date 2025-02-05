@@ -88,4 +88,14 @@ class ChatModel extends ChatEntity {
       updatedAt: entity.updatedAt,
     );
   }
+
+  ChatEntity toEntity() {
+    return ChatEntity(
+      chatId: chatId,
+      participants: participants,
+      createdAt: createdAt,
+      lastMessage: lastMessage?.toEntity(),
+      updatedAt: updatedAt,
+    );
+  }
 }

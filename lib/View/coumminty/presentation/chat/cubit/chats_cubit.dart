@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:city_talks/View/coumminty/data/source/chat_local_data_source.dart';
 import 'package:city_talks/core/error/exceptions.dart';
+import 'package:hive/hive.dart';
 
+import '../../../data/model/chat_model.dart';
 import '../../../domain/entities/chat_entity.dart';
 import '../../../domain/repo/comunity_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,6 +19,7 @@ class ChatCubit extends Cubit<ChatState> {
   final IChatRepository iChatRepository;
   final IMessageRepository iMessageRepository;
   final FirebaseAuthService firebaseAuthService;
+  final ChatLocalDataSource chatLocalDataSource;
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
   List<AuthUserEntites> cachedChatUsers = [];
@@ -25,8 +29,19 @@ class ChatCubit extends Cubit<ChatState> {
     this.iMessageRepository, {
     required this.iChatRepository,
     required this.firebaseAuthService,
+    required this.chatLocalDataSource,
   }) : super(ChatInitial()) {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
+  }
+
+  void loadCachedChats() {
+    final cachedChats = chatLocalDataSource.getAllChats();
+    if (cachedChats.isNotEmpty) {
+      emit(ChatUsersLoaded(
+          cachedChats.map((model) => model.toEntity()).toList()));
+    } else {
+      emit(ChatUsersLoaded([]));
+    }
   }
 
   Future<AuthUserEntites> loadUser(String userId) async {
@@ -53,50 +68,52 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> streamChatUsers() async {
     emit(LoadingChatUsers());
     try {
+      // 1. جلب المحادثات المخزنة محليًا أولًا
+      final localChats = chatLocalDataSource.getAllChats();
+      if (localChats.isNotEmpty) {
+        emit(ChatUsersLoaded(
+            localChats.map((model) => model.toEntity()).toList()));
+      }
+
+      // 2. الاشتراك في تحديثات الخادم
       _usersStreamSubscription?.cancel();
       _usersStreamSubscription =
           iChatRepository.streamChatUsers(uid: currentUserId).listen(
         (event) {
-          if (_isClosed) return;
-
           event.fold(
-            (failure) {
-              log('Chat users stream error: ${failure.message}');
-              emit(Faliure(failure.message));
-            },
-            (chats) async {
-              try {
-                final users = await Future.wait(
-                  chats.map((chatEntity) async {
-                    final otherUserId = chatEntity.participants.firstWhere(
-                      (element) => element != currentUserId,
-                      orElse: () => '',
-                    );
-
-                    if (otherUserId.isEmpty) {
-                      log('Warning: No other user found in chat ${chatEntity.chatId}');
-                      return null;
-                    }
-                    return await loadUser(otherUserId);
-                  }),
-                );
-
-                cachedChatUsers = users.whereType<AuthUserEntites>().toList();
-                emit(ChatUsersLoaded(chats));
-              } catch (e) {
-                log('Error loading user data: $e');
-                emit(Faliure('Error loading user data: $e'));
+            (failure) => emit(Faliure(failure.message)),
+            (remoteChats) async {
+              // 3. حفظ المحادثات الجديدة/المحدثة محليًا
+              for (final chatEntity in remoteChats) {
+                final chatModel = ChatModel.fromEntity(chatEntity);
+                await chatLocalDataSource.saveChat(chatModel);
               }
+
+              // 4. تحميل بيانات المستخدمين المرتبطين
+              final users = await Future.wait(
+                remoteChats.map((chat) async {
+                  final otherUserId = chat.participants.firstWhere(
+                    (id) => id != currentUserId,
+                    orElse: () => '',
+                  );
+                  return otherUserId.isNotEmpty
+                      ? await loadUser(otherUserId)
+                      : null;
+                }),
+              );
+
+              // 5. إصدار البيانات المحدثة
+              cachedChatUsers = users.whereType<AuthUserEntites>().toList();
+              emit(ChatUsersLoaded(remoteChats));
             },
           );
         },
-        onError: (error) {
-          log('Chat users stream error: $error');
-          emit(Faliure(error.toString()));
+        onError: (e) {
+          log('Error in stream: $e');
+          emit(Faliure('Failed to load chats'));
         },
       );
     } catch (e) {
-      log('Error in streamChatUsers: $e');
       emit(Faliure(e.toString()));
     }
   }

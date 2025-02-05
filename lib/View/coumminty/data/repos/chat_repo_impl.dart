@@ -9,11 +9,14 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/services/database_service/chat_service.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
 import '../../domain/repo/comunity_repo.dart';
+import '../model/chat_model.dart';
+import '../source/chat_local_data_source.dart';
 
 class ChatRepoImpl implements IChatRepository {
   final ChatService _chatService;
+  final ChatLocalDataSource _localDataSource;
 
-  ChatRepoImpl(this._chatService);
+  ChatRepoImpl(this._chatService, this._localDataSource);
 
   @override
   Future<Either<Failure, AuthUserEntites>> loadUser({
@@ -57,23 +60,29 @@ class ChatRepoImpl implements IChatRepository {
     required String uid,
   }) async* {
     try {
-      final usersStream = _chatService.getChats(
+      // 1. إصدار المحادثات المخزنة محليًا أولًا
+      final localChats = _localDataSource.getAllChats();
+      if (localChats.isNotEmpty) {
+        yield Right(localChats.map((model) => model.toEntity()).toList());
+      }
+
+      // 2. الاشتراك في تحديثات الخادم
+      final remoteStream = _chatService.getChats(
         uid: uid,
         chatPath: EndPoints.chats,
         userPath: EndPoints.users,
       );
 
-      await for (final chats in usersStream) {
-        try {
-          yield Right(chats);
-        } catch (e) {
-          log('Error processing chat data: $e');
-          yield Left(ServerFailure('Error processing chat data'));
+      await for (final remoteChats in remoteStream) {
+        // 3. حفظ التحديثات محليًا
+        for (final chat in remoteChats) {
+          await _localDataSource.saveChat(ChatModel.fromEntity(chat));
         }
+        yield Right(remoteChats);
       }
     } catch (e, stackTrace) {
-      log("Error in streamChatUsers: $e", stackTrace: stackTrace);
-      yield Left(ServerFailure("Error in streaming chat users. Details: $e"));
+      log("Error: $e", stackTrace: stackTrace);
+      yield Left(ServerFailure(e.toString()));
     }
   }
 }

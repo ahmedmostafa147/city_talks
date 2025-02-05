@@ -39,9 +39,8 @@ class MessagesView extends StatelessWidget {
       create: (context) => MessagesCubit(
         iMessageRepository: sl<IMessageRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
-        localDataSource:
-            sl<MessageLocalDataSource>(), // استخدم dependency injection
-      )..loadMessages(chat: chatEntity!), // تحميل الرسائل المحلية أولاً
+        localDataSource: sl<MessageLocalDataSource>(),
+      )..loadMessages(chat: chatEntity!),
       child: MessageViewBody(
         user: user,
       ),
