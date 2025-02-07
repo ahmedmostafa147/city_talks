@@ -23,3 +23,9 @@ class Faliure extends ChatState {
   final String errorMessage;
   Faliure(this.errorMessage);
 }
+class ChatErrorState extends ChatState {
+  final String message;
+   ChatErrorState({required this.message});
+
+  List<Object?> get props => [message];
+}

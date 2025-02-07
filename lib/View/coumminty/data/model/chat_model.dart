@@ -1,6 +1,7 @@
 import 'package:hive/hive.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/chat_entity.dart';
+import '../../domain/entities/message_entity.dart';
 import 'message_model.dart';
 
 part 'chat_model.g.dart';
@@ -21,7 +22,7 @@ class ChatModel extends ChatEntity {
 
   @HiveField(3)
   @override
-  late final MessageModel? lastMessage;
+  final MessageModel? lastMessage;
 
   @HiveField(4)
   @override
@@ -58,18 +59,39 @@ class ChatModel extends ChatEntity {
       } else if (value is int) {
         return DateTime.fromMillisecondsSinceEpoch(value);
       }
-      return DateTime.now();
+      throw FormatException('Invalid timestamp format');
     }
 
     return ChatModel(
       chatId: map['chatId']?.toString() ?? '',
-      participants: List<String>.from(map['participants'] ?? []),
+      participants:
+          List<String>.from(map['participants'].map((e) => e.toString())),
       createdAt: parseTimestamp(map['createdAt']),
       updatedAt:
           map['updatedAt'] != null ? parseTimestamp(map['updatedAt']) : null,
       lastMessage: map['lastMessage'] != null
           ? MessageModel.fromMap(map['lastMessage'])
           : null,
+    );
+  }
+
+  @override
+  ChatEntity copyWith({
+    String? chatId,
+    List<String>? participants,
+    DateTime? createdAt,
+    MessageEntity? lastMessage,
+    DateTime? updatedAt,
+    int? unreadCount,
+  }) {
+    return ChatModel(
+      chatId: chatId ?? this.chatId,
+      participants: participants ?? this.participants,
+      createdAt: createdAt ?? this.createdAt,
+      lastMessage: lastMessage != null
+          ? MessageModel.fromEntity(lastMessage)
+          : this.lastMessage,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 

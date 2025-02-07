@@ -17,7 +17,6 @@ class ChatView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => ChatCubit(
-        sl<IMessageRepository>(),
         iChatRepository: sl<IChatRepository>(),
         firebaseAuthService: sl<FirebaseAuthService>(),
         chatLocalDataSource: sl<ChatLocalDataSource>(),

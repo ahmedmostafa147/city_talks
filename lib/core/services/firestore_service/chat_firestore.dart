@@ -19,16 +19,14 @@ class ChatFirestore implements ChatService {
   }) async {
     try {
       final userDoc = await _firestore.collection(path).doc(uid).get();
-
       if (!userDoc.exists) {
         throw CustomException(message: 'User not found');
       }
-
-      final userData = userDoc.data() as Map<String, dynamic>;
+      final userData = userDoc.data()!;
       return AuthUserModel.fromJson(userData);
     } catch (e, stackTrace) {
       log("Error in loadUser: $e", stackTrace: stackTrace);
-      throw CustomException(message: e.toString());
+      rethrow;
     }
   }
 
@@ -45,28 +43,26 @@ class ChatFirestore implements ChatService {
 
       final usersWithChat = chatsSnapshot.docs.isNotEmpty
           ? chatsSnapshot.docs
-              .map((doc) => (doc.data())['participants'] as List<dynamic>)
+              .map((doc) =>
+                  (doc.data()?['participants'] as List<dynamic>? ?? [])
+                      .cast<String>())
               .expand((participants) => participants)
               .toSet()
           : <String>{};
-
-      usersWithChat.remove(currentUserId);
 
       final allUsersSnapshot = await _firestore
           .collection(path)
           .where(FieldPath.documentId, whereNotIn: usersWithChat.toList())
           .get();
 
-      final users = allUsersSnapshot.docs
-          .map((doc) => AuthUserModel.fromJson(doc.data()))
-          .where((user) => !usersWithChat.contains(user.uId))
-          .where((user) => user.uId != currentUserId)
+      return allUsersSnapshot.docs
+          .map((doc) => AuthUserModel.fromJson(doc.data()!))
+          .where((user) =>
+              !usersWithChat.contains(user.uId) && user.uId != currentUserId)
           .toList();
-
-      return users;
     } catch (e, stackTrace) {
-      log("Error in loadUsersWithoutChat: $e", stackTrace: stackTrace);
-      throw CustomException(message: e.toString());
+      log("Error in loadAvailableUsers: $e", stackTrace: stackTrace);
+      rethrow;
     }
   }
 
@@ -74,17 +70,21 @@ class ChatFirestore implements ChatService {
   Stream<List<ChatModel>> getChats({
     required String uid,
     required String chatPath,
-    required String userPath,
+    DocumentSnapshot? lastDocument,
     int limit = 20,
   }) {
     try {
-      return _firestore
+      var query = _firestore
           .collection(chatPath)
           .where('participants', arrayContains: uid)
           .orderBy('updatedAt', descending: true)
-          .limit(limit)
-          .snapshots()
-          .map((chatSnapshot) {
+          .limit(limit);
+
+      if (lastDocument != null) {
+        query = query.startAfterDocument(lastDocument);
+      }
+
+      return query.snapshots().map((chatSnapshot) {
         return chatSnapshot.docs.map((doc) {
           final data = doc.data();
           return ChatModel.fromMap(data);
@@ -92,7 +92,7 @@ class ChatFirestore implements ChatService {
       });
     } catch (e, stackTrace) {
       log("Error in getChats: $e", stackTrace: stackTrace);
-      throw CustomException(message: e.toString());
+      rethrow;
     }
   }
 
@@ -104,17 +104,21 @@ class ChatFirestore implements ChatService {
   }) async {
     try {
       final chatDoc = _firestore.collection(chatPath).doc(chatId);
-      final chatData = {
-        'chatId': chatId,
-        'participants': participants,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
+      final chatSnapshot = await chatDoc.get();
 
-      await chatDoc.set(chatData, SetOptions(merge: true));
-    } catch (e) {
+      if (!chatSnapshot.exists) {
+        await chatDoc.set({
+          'chatId': chatId,
+          'participants': participants,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await chatDoc.update({'updatedAt': FieldValue.serverTimestamp()});
+      }
+    } catch (e, stackTrace) {
       log('Error in createChatIfNotExists: $e',
-          error: e, stackTrace: StackTrace.current);
+          error: e, stackTrace: stackTrace);
       throw CustomException(
         message: 'Failed to create/update chat. Please try again later.',
       );

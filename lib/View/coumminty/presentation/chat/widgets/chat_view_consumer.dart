@@ -17,19 +17,40 @@ class ChatViewConsumer extends StatelessWidget {
         if (state is Faliure) {
           ScaffoldMessenger.of(context).showSnackBar(
             FailureSnackBar(
-                context: context,
-                title: "Failure",
-                message: state.errorMessage),
+              context: context,
+              title: "Failure",
+              message: state.errorMessage,
+            ),
           );
         }
       },
       builder: (context, state) {
         if (state is ChatUsersLoaded) {
+          print("✅ Chats in state: ${state.chat.length}");
+          print(
+              "✅ Users in cache: ${context.read<ChatCubit>().cachedChatUsers.length}");
+
           return ProgressHUDWrapper(
             inAsyncCall: state is LoadingChatUsers,
             child: ChatViewBody(
-                chat: state.chat,
-                users: context.read<ChatCubit>().cachedChatUsers),
+              chat: state.chat,
+              users: context.read<ChatCubit>().cachedChatUsers,
+            ),
+          );
+        } else if (state is Faliure) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(state.errorMessage),
+                ElevatedButton(
+                  onPressed: () {
+                    context.read<ChatCubit>().streamChatUsers();
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
           );
         } else {
           return const Center(child: LoadingWidget());

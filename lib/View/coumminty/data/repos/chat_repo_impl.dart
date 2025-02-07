@@ -23,11 +23,7 @@ class ChatRepoImpl implements IChatRepository {
     required String uid,
   }) async {
     try {
-      final user = await _chatService.loadUser(
-        path: EndPoints.users,
-        uid: uid,
-      );
-
+      final user = await _chatService.loadUser(path: EndPoints.users, uid: uid);
       return right(user);
     } on CustomException catch (e) {
       log("CustomException in loadUser: ${e.message}");
@@ -47,7 +43,6 @@ class ChatRepoImpl implements IChatRepository {
         path: EndPoints.users,
         currentUserId: currentUserId,
       );
-
       return right(result);
     } catch (e, stackTrace) {
       log("Error in loadUsersWithoutChat: $e", stackTrace: stackTrace);
@@ -60,24 +55,32 @@ class ChatRepoImpl implements IChatRepository {
     required String uid,
   }) async* {
     try {
-      // 1. إصدار المحادثات المخزنة محليًا أولًا
-      final localChats = _localDataSource.getAllChats();
+      final localChats = await _localDataSource.getPaginatedChats().first;
       if (localChats.isNotEmpty) {
-        yield Right(localChats.map((model) => model.toEntity()).toList());
+        yield Right(localChats.map((chat) => chat.toEntity()).toList());
       }
 
-      // 2. الاشتراك في تحديثات الخادم
-      final remoteStream = _chatService.getChats(
-        uid: uid,
-        chatPath: EndPoints.chats,
-        userPath: EndPoints.users,
-      );
-
+      final remoteStream =
+          _chatService.getChats(uid: uid, chatPath: EndPoints.chats);
       await for (final remoteChats in remoteStream) {
-        // 3. حفظ التحديثات محليًا
-        for (final chat in remoteChats) {
-          await _localDataSource.saveChat(ChatModel.fromEntity(chat));
+        final localChatIds = localChats.map((chat) => chat.chatId).toSet();
+        final remoteChatIds = remoteChats.map((chat) => chat.chatId).toSet();
+
+        final newChats =
+            remoteChats.where((chat) => !localChatIds.contains(chat.chatId));
+        final updatedChats =
+            remoteChats.where((chat) => localChatIds.contains(chat.chatId));
+
+        // حفظ المحادثات الجديدة
+        await Future.wait(newChats.map(
+            (chat) => _localDataSource.saveChat(ChatModel.fromEntity(chat))));
+
+        // تحديث المحادثات الموجودة
+        for (final chat in updatedChats) {
+          await _localDataSource.updateLastMessage(
+              chat.chatId, chat.lastMessage!);
         }
+
         yield Right(remoteChats);
       }
     } catch (e, stackTrace) {

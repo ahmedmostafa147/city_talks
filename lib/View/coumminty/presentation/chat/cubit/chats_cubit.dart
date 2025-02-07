@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:city_talks/View/coumminty/data/source/chat_local_data_source.dart';
-import 'package:city_talks/core/error/exceptions.dart';
-import 'package:hive/hive.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dartz/dartz.dart';
 
+import '../../../../../core/error/failures.dart';
 import '../../../data/model/chat_model.dart';
 import '../../../domain/entities/chat_entity.dart';
 import '../../../domain/repo/comunity_repo.dart';
@@ -17,16 +18,19 @@ part 'chats_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   final IChatRepository iChatRepository;
-  final IMessageRepository iMessageRepository;
   final FirebaseAuthService firebaseAuthService;
   final ChatLocalDataSource chatLocalDataSource;
+  final Connectivity _connectivity = Connectivity();
+
   late final String currentUserId;
   StreamSubscription? _usersStreamSubscription;
+  StreamSubscription? _connectivitySubscription;
   List<AuthUserEntites> cachedChatUsers = [];
   bool _isClosed = false;
 
-  ChatCubit(
-    this.iMessageRepository, {
+  bool _hasMore = true;
+
+  ChatCubit({
     required this.iChatRepository,
     required this.firebaseAuthService,
     required this.chatLocalDataSource,
@@ -34,87 +38,211 @@ class ChatCubit extends Cubit<ChatState> {
     currentUserId = firebaseAuthService.getCurrentUser()!.uid;
   }
 
-  void loadCachedChats() {
-    final cachedChats = chatLocalDataSource.getAllChats();
-    if (cachedChats.isNotEmpty) {
-      emit(ChatUsersLoaded(
-          cachedChats.map((model) => model.toEntity()).toList()));
-    } else {
-      emit(ChatUsersLoaded([]));
-    }
-  }
-
-  Future<AuthUserEntites> loadUser(String userId) async {
-    emit(UserLoading());
+  Future<void> loadCachedChats() async {
     try {
-      final user = await iChatRepository.loadUser(uid: userId);
-      return user.fold(
-        (failure) {
-          emit(Faliure(failure.message));
-          throw failure;
-        },
-        (user) {
-          emit(UserLoaded(user));
-          return user;
-        },
-      );
+      final cachedChats = await chatLocalDataSource.getPaginatedChats().first;
+      emit(ChatUsersLoaded(cachedChats.isNotEmpty
+          ? cachedChats.map((model) => model.toEntity()).toList()
+          : []));
     } catch (e) {
-      log(e.toString());
-      throw CustomException(message: e.toString());
+      log('Error loading cached chats: $e');
+      emit(Faliure('Failed to load cached chats'));
     }
   }
 
-  // تحميل المحادثات
   Future<void> streamChatUsers() async {
-    emit(LoadingChatUsers());
+    if (_isClosed) return;
+
     try {
-      // 1. جلب المحادثات المخزنة محليًا أولًا
-      final localChats = chatLocalDataSource.getAllChats();
+      // 1. جلب المحادثات المحلية أولًا
+      final localChats = await _loadLocalChats();
+
       if (localChats.isNotEmpty) {
-        emit(ChatUsersLoaded(
-            localChats.map((model) => model.toEntity()).toList()));
+        // إذا كانت هناك بيانات محلية، قم بإصدار ChatUsersLoaded مباشرةً
+        emit(ChatUsersLoaded(localChats));
+      } else {
+        // إذا لم تكن هناك بيانات محلية، قم بإصدار LoadingChatUsers
+        emit(LoadingChatUsers());
       }
 
       // 2. الاشتراك في تحديثات الخادم
-      _usersStreamSubscription?.cancel();
-      _usersStreamSubscription =
+      await _setupServerStream();
+    } catch (e) {
+      log('Error in streamChatUsers: $e');
+      emit(Faliure('Failed to setup chat stream'));
+    }
+  }
+
+  Future<List<ChatEntity>> _loadLocalChats() async {
+    try {
+      final localChats = await chatLocalDataSource.getPaginatedChats().first;
+      if (localChats.isEmpty) return [];
+
+      final localChatEntities =
+          localChats.map((chat) => chat.toEntity()).toList();
+      await _loadUsersForChats(localChatEntities);
+
+      return localChatEntities;
+    } catch (e) {
+      log('Error loading local chats: $e');
+      return [];
+    }
+  }
+
+  Future<void> _setupServerStream() async {
+    _usersStreamSubscription?.cancel();
+    _usersStreamSubscription =
+        iChatRepository.streamChatUsers(uid: currentUserId).listen(
+              _handleChatUpdates,
+              onError: _handleStreamError,
+            );
+  }
+
+  void _handleChatUpdates(Either<Failure, List<ChatEntity>> event) async {
+    if (_isClosed) return;
+
+    event.fold(
+      (failure) => emit(Faliure(failure.message)),
+      (remoteChats) async {
+        if (remoteChats.isEmpty) {
+          log('No new chats received from server.');
+          return;
+        }
+
+        try {
+          log('Merging local chats with remote chats...');
+          final currentState = state;
+
+          List<ChatEntity> updatedChats = [];
+          if (currentState is ChatUsersLoaded) {
+            updatedChats = _mergeChats(currentState.chat, remoteChats);
+          } else {
+            updatedChats = remoteChats;
+          }
+
+          log('Processing remote chats...');
+          await _processRemoteChats(remoteChats);
+
+          if (!_isClosed && updatedChats.isNotEmpty) {
+            log('Emitting updated chats...');
+            emit(ChatUsersLoaded(updatedChats));
+          }
+        } catch (e) {
+          log('Error processing remote chats: $e');
+        }
+      },
+    );
+  }
+
+  /// دمج المحادثات القديمة مع الجديدة بناءً على chatId
+  List<ChatEntity> _mergeChats(
+      List<ChatEntity> currentChats, List<ChatEntity> newChats) {
+    final chatMap = Map<String, ChatEntity>.fromEntries(
+      currentChats.map((chat) => MapEntry(chat.chatId, chat)),
+    );
+
+    for (final chat in newChats) {
+      if (chatMap.containsKey(chat.chatId)) {
+        // إذا كانت المحادثة موجودة، قم بتحديثها
+        chatMap[chat.chatId] = chat;
+      } else {
+        // إذا كانت المحادثة جديدة، قم بإضافتها
+        chatMap[chat.chatId] = chat;
+      }
+    }
+
+    return chatMap.values.toList();
+  }
+
+  Future<void> _loadUsersForChats(List<ChatEntity> chats) async {
+    final users = await Future.wait(
+      chats.map((chat) async {
+        final otherUserId = _getOtherUserId(chat.participants);
+        return await loadUser(otherUserId);
+      }),
+    );
+    cachedChatUsers = users.whereType<AuthUserEntites>().toList();
+  }
+
+  Future<void> _processRemoteChats(List<ChatEntity> remoteChats) async {
+    try {
+      // حفظ المحادثات الجديدة والمحدثة محليًا
+      await Future.wait(remoteChats.map(
+        (chatEntity) =>
+            chatLocalDataSource.saveChat(ChatModel.fromEntity(chatEntity)),
+      ));
+
+      // تحميل المستخدمين الجدد
+      final newChats = remoteChats
+          .where((chat) => !cachedChatUsers
+              .any((user) => user.uId == _getOtherUserId(chat.participants)))
+          .toList();
+
+      if (newChats.isNotEmpty) {
+        await _loadUsersForChats(newChats);
+      }
+    } catch (e) {
+      log('Error processing remote chats: $e');
+    }
+  }
+
+  void _handleStreamError(dynamic error) {
+    log('Stream error: $error');
+    if (!_isClosed) {
+      emit(Faliure('Failed to load chats'));
+    }
+  }
+
+  String _getOtherUserId(List<String> participants) {
+    return participants.firstWhere(
+      (id) => id != currentUserId,
+      orElse: () => '',
+    );
+  }
+
+  Future<AuthUserEntites?> loadUser(String userId) async {
+    try {
+      final result = await iChatRepository.loadUser(uid: userId);
+      return result.fold(
+        (failure) => null,
+        (user) => user,
+      );
+    } catch (e) {
+      log('Error loading user: $e');
+      return null;
+    }
+  }
+
+  Future<void> loadMoreChats() async {
+    if (!_hasMore || state is LoadingChatUsers) return;
+
+    emit(LoadingChatUsers());
+
+    try {
+      final remoteStream =
           iChatRepository.streamChatUsers(uid: currentUserId).listen(
         (event) {
           event.fold(
             (failure) => emit(Faliure(failure.message)),
-            (remoteChats) async {
-              // 3. حفظ المحادثات الجديدة/المحدثة محليًا
-              for (final chatEntity in remoteChats) {
-                final chatModel = ChatModel.fromEntity(chatEntity);
-                await chatLocalDataSource.saveChat(chatModel);
+            (remoteChats) {
+              if (remoteChats.isEmpty) {
+                _hasMore = false;
+              } else {
+                emit(ChatUsersLoaded(
+                    [...(state as ChatUsersLoaded).chat, ...remoteChats]));
               }
-
-              // 4. تحميل بيانات المستخدمين المرتبطين
-              final users = await Future.wait(
-                remoteChats.map((chat) async {
-                  final otherUserId = chat.participants.firstWhere(
-                    (id) => id != currentUserId,
-                    orElse: () => '',
-                  );
-                  return otherUserId.isNotEmpty
-                      ? await loadUser(otherUserId)
-                      : null;
-                }),
-              );
-
-              // 5. إصدار البيانات المحدثة
-              cachedChatUsers = users.whereType<AuthUserEntites>().toList();
-              emit(ChatUsersLoaded(remoteChats));
             },
           );
         },
-        onError: (e) {
-          log('Error in stream: $e');
-          emit(Faliure('Failed to load chats'));
+        onError: (error) {
+          emit(Faliure('Failed to load more chats'));
         },
       );
+
+      await Future.delayed(const Duration(seconds: 1));
+      remoteStream.cancel();
     } catch (e) {
-      emit(Faliure(e.toString()));
+      emit(Faliure('Failed to load more chats'));
     }
   }
 
@@ -122,6 +250,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> close() {
     _isClosed = true;
     _usersStreamSubscription?.cancel();
+    _connectivitySubscription?.cancel();
     return super.close();
   }
 }

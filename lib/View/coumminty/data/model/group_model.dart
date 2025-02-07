@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive/hive.dart';
 import '../../domain/entities/group_entity.dart';
 import 'group_message_model.dart';
@@ -79,13 +80,25 @@ class GroupModel extends GroupEntity {
   }
 
   factory GroupModel.fromMap(Map<String, dynamic> map, String id) {
+    DateTime parseTimestamp(dynamic value) {
+      if (value is Timestamp) {
+        return value.toDate();
+      } else if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      } else if (value is String) {
+        // إضافة حالة للتعامل مع النصوص إذا لزم الأمر
+        return DateTime.parse(value);
+      }
+      throw FormatException('Invalid timestamp format');
+    }
+
     return GroupModel(
       id: id,
       name: map['name'] ?? 'No Name',
       description: map['description'] ?? 'No Description',
       adminId: map['adminId'] ?? '',
       membersWithRoles: Map<String, String>.from(map['membersWithRoles'] ?? {}),
-      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] ?? 0),
+      createdAt: parseTimestamp(map['createdAt']),
       lastMessage: map['lastMessage'] != null
           ? GroupMessageModel.fromMap(map['lastMessage'])
           : null,

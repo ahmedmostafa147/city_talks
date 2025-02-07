@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive/hive.dart';
 import '../../domain/entities/group_message_entity.dart';
 
@@ -64,12 +65,24 @@ class GroupMessageModel extends GroupMessageEntity {
         );
 
   factory GroupMessageModel.fromMap(Map<String, dynamic> map) {
+    DateTime parseTimestamp(dynamic value) {
+      if (value is Timestamp) {
+        return value.toDate();
+      } else if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      } else if (value is String) {
+        // إضافة حالة للتعامل مع النصوص إذا لزم الأمر
+        return DateTime.parse(value);
+      }
+      throw FormatException('Invalid timestamp format');
+    }
+
     return GroupMessageModel(
       id: map['id'] ?? '',
       groupId: map['groupId'] ?? '',
       senderId: map['senderId'] ?? '',
       content: map['content'] ?? '',
-      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] ?? 0),
+      timestamp: parseTimestamp(map['timestamp']),
       status: MessageGroupStatus.values.firstWhere(
         (e) => e.toString() == map['status'],
         orElse: () => MessageGroupStatus.sent,
@@ -126,12 +139,24 @@ class GroupMessageModel extends GroupMessageEntity {
   }
 
   factory GroupMessageModel.fromJson(Map<String, dynamic> json) {
+    DateTime parseTimestamp(dynamic value) {
+      if (value is Timestamp) {
+        return value.toDate();
+      } else if (value is int) {
+        return DateTime.fromMillisecondsSinceEpoch(value);
+      } else if (value is String) {
+        // إضافة حالة للتعامل مع النصوص إذا لزم الأمر
+        return DateTime.parse(value);
+      }
+      throw FormatException('Invalid timestamp format');
+    }
+
     return GroupMessageModel(
       id: json['id'],
       groupId: json['groupId'],
       senderId: json['senderId'],
       content: json['content'],
-      timestamp: DateTime.parse(json['timestamp']),
+      timestamp: parseTimestamp(json['timestamp']),
       status: MessageGroupStatus.values.firstWhere(
         (e) => e.toString() == json['status'],
         orElse: () => MessageGroupStatus.sent,
@@ -151,7 +176,7 @@ class GroupMessageModel extends GroupMessageEntity {
       'groupId': groupId,
       'senderId': senderId,
       'content': content,
-      'timestamp': timestamp.toIso8601String(),
+      'timestamp': timestamp.millisecondsSinceEpoch,
       'status': status.toString(),
       'mediaUrl': mediaUrl,
       'type': type.toString(),

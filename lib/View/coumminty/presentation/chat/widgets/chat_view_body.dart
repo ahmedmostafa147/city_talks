@@ -16,6 +16,8 @@ class ChatViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("📌 chat length: ${chat.length}, users length: ${users.length}");
+
     if (chat.isEmpty) {
       return const Center(child: Text("No chats available."));
     }
@@ -24,18 +26,21 @@ class ChatViewBody extends StatelessWidget {
       itemCount: chat.length,
       itemBuilder: (context, index) {
         final chatEntity = chat[index];
-        final user = users[index];
+        final user =
+            users.isNotEmpty && index < users.length ? users[index] : null;
 
-        return ChatTile(
-          user: user,
-          chat: chatEntity,
-          onTap: () {
-            context.push('/messagesView', extra: {
-              'user': user,
-              'chatEntity': chatEntity,
-            });
-          },
-        );
+        return user != null
+            ? ChatTile(
+                user: user,
+                chat: chatEntity,
+                onTap: () {
+                  context.push('/messagesView', extra: {
+                    'user': user,
+                    'chatEntity': chatEntity,
+                  });
+                },
+              )
+            : SizedBox.shrink();
       },
     );
   }
