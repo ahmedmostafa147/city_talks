@@ -32,37 +32,55 @@ class ChatFirestore implements ChatService {
 
   @override
   Future<List<AuthUserModel>> loadAvailableUsers({
-    required String path,
+    required String usersCollectionPath, // مسار مجموعة المستخدمين
+    required String chatsCollectionPath, // مسار مجموعة المحادثات
     required String currentUserId,
   }) async {
     try {
+      // 1. جلب المحادثات للمستخدم الحالي من مجموعة المحادثات
       final chatsSnapshot = await _firestore
-          .collection(path)
+          .collection(chatsCollectionPath)
           .where('participants', arrayContains: currentUserId)
           .get();
 
-      final usersWithChat = chatsSnapshot.docs.isNotEmpty
-          ? chatsSnapshot.docs
-              .map((doc) =>
-                  (doc.data()?['participants'] as List<dynamic>? ?? [])
-                      .cast<String>())
-              .expand((participants) => participants)
-              .toSet()
-          : <String>{};
+      // 2. استخراج كل الـ userIds اللي شاركوا في المحادثات (باستبعاد المستخدم الحالي)
+      final Set<String> excludedUserIds = {};
+      for (var doc in chatsSnapshot.docs) {
+        final data = doc.data();
+        final participants = data['participants'] as List<dynamic>? ?? [];
+        for (var participant in participants) {
+          if (participant is String && participant != currentUserId) {
+            excludedUserIds.add(participant);
+          }
+        }
+      }
 
-      final allUsersSnapshot = await _firestore
-          .collection(path)
-          .where(FieldPath.documentId, whereNotIn: usersWithChat.toList())
-          .get();
+      // 3. تأكد من استبعاد المستخدم الحالي برضه
+      excludedUserIds.add(currentUserId);
 
-      return allUsersSnapshot.docs
-          .map((doc) => AuthUserModel.fromJson(doc.data()!))
-          .where((user) =>
-              !usersWithChat.contains(user.uId) && user.uId != currentUserId)
-          .toList();
+      // 4. جلب المستخدمين من users collection باستبعاد المستخدمين اللي في excludedUserIds
+      // نستخدم whereNotIn لو حجم القائمة أقل من أو يساوي 10
+      if (excludedUserIds.isNotEmpty && excludedUserIds.length <= 10) {
+        final availableUsersSnapshot = await _firestore
+            .collection(usersCollectionPath)
+            .where(FieldPath.documentId, whereNotIn: excludedUserIds.toList())
+            .get();
+
+        return availableUsersSnapshot.docs
+            .map((doc) => AuthUserModel.fromJson(doc.data()))
+            .toList();
+      } else {
+        // لو القائمة أكبر من 10، نجيب كل المستخدمين ونفلترهم يدويًا
+        final allUsersSnapshot =
+            await _firestore.collection(usersCollectionPath).get();
+        return allUsersSnapshot.docs
+            .map((doc) => AuthUserModel.fromJson(doc.data()))
+            .where((user) => !excludedUserIds.contains(user.uId))
+            .toList();
+      }
     } catch (e, stackTrace) {
       log("Error in loadAvailableUsers: $e", stackTrace: stackTrace);
-      rethrow;
+      throw CustomException(message: e.toString());
     }
   }
 

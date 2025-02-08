@@ -1,15 +1,14 @@
 import 'dart:developer';
-
-import '../../domain/entities/chat_entity.dart';
 import 'package:dartz/dartz.dart';
-
 import '../../../../core/backend/endpoints.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/services/database_service/chat_service.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
+import '../../domain/entities/chat_entity.dart';
 import '../../domain/repo/comunity_repo.dart';
 import '../model/chat_model.dart';
+import '../model/chat_with_other_user.dart';
 import '../source/chat_local_data_source.dart';
 
 class ChatRepoImpl implements IChatRepository {
@@ -35,57 +34,87 @@ class ChatRepoImpl implements IChatRepository {
   }
 
   @override
+  Future<Either<Failure, List<ChatWithOtherUser>>> getChatsWithOtherUsers({
+    required String uid,
+  }) async {
+    try {
+      // 1. جلب المحادثات المخزنة محلياً
+      final localChatsSnapshot =
+          await _localDataSource.getPaginatedChats().first;
+      final List<ChatEntity> localChats =
+          localChatsSnapshot.map((chatModel) => chatModel.toEntity()).toList();
+
+      // تحويل المحادثات المحلية لكائنات ChatWithOtherUser
+      final localCombinedChats = await Future.wait(localChats.map((chat) async {
+        final otherUserId = chat.participants.firstWhere(
+          (id) => id != uid,
+          orElse: () => '',
+        );
+        if (otherUserId.isEmpty) {
+          return ChatWithOtherUser(chat: chat, otherUser: null);
+        }
+        final userResult = await loadUser(uid: otherUserId);
+        return userResult.fold(
+          (failure) => ChatWithOtherUser(chat: chat, otherUser: null),
+          (otherUser) => ChatWithOtherUser(chat: chat, otherUser: otherUser),
+        );
+      }));
+
+      // 2. جلب المحادثات من السيرفر
+      final remoteChatsStream =
+          _chatService.getChats(uid: uid, chatPath: EndPoints.chats);
+      final remoteChatsSnapshot = await remoteChatsStream.first;
+      final List<ChatEntity> remoteChats =
+          remoteChatsSnapshot.map((chatModel) => chatModel.toEntity()).toList();
+
+      // 3. حفظ المحادثات الجديدة والمحدثة في التخزين المحلي
+      for (final chat in remoteChats) {
+        await _localDataSource.saveChat(ChatModel.fromEntity(chat));
+      }
+
+      // 4. تحويل بيانات المحادثات من السيرفر لكائنات ChatWithOtherUser
+      final remoteCombinedChats =
+          await Future.wait(remoteChats.map((chat) async {
+        final otherUserId = chat.participants.firstWhere(
+          (id) => id != uid,
+          orElse: () => '',
+        );
+        if (otherUserId.isEmpty) {
+          return ChatWithOtherUser(chat: chat, otherUser: null);
+        }
+        final userResult = await loadUser(uid: otherUserId);
+        return userResult.fold(
+          (failure) => ChatWithOtherUser(chat: chat, otherUser: null),
+          (otherUser) => ChatWithOtherUser(chat: chat, otherUser: otherUser),
+        );
+      }));
+
+      // 5. لو المحادثات من السيرفر موجودة بنستخدمها، وإلا نرجع بيانات الكاش المحلي
+      if (remoteCombinedChats.isNotEmpty) {
+        return right(remoteCombinedChats);
+      } else {
+        return right(localCombinedChats);
+      }
+    } catch (e, stackTrace) {
+      log("Error in getChatsWithOtherUsers: $e", stackTrace: stackTrace);
+      return left(ServerFailure("Failed to load chats with other users: $e"));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<AuthUserEntites>>> loadUsersWithoutChat({
     required String currentUserId,
   }) async {
     try {
       final result = await _chatService.loadAvailableUsers(
-        path: EndPoints.users,
+        usersCollectionPath: EndPoints.users,
+        chatsCollectionPath: EndPoints.chats,
         currentUserId: currentUserId,
       );
       return right(result);
     } catch (e, stackTrace) {
       log("Error in loadUsersWithoutChat: $e", stackTrace: stackTrace);
       return left(ServerFailure("Failed to load users without chat: $e"));
-    }
-  }
-
-  @override
-  Stream<Either<Failure, List<ChatEntity>>> streamChatUsers({
-    required String uid,
-  }) async* {
-    try {
-      final localChats = await _localDataSource.getPaginatedChats().first;
-      if (localChats.isNotEmpty) {
-        yield Right(localChats.map((chat) => chat.toEntity()).toList());
-      }
-
-      final remoteStream =
-          _chatService.getChats(uid: uid, chatPath: EndPoints.chats);
-      await for (final remoteChats in remoteStream) {
-        final localChatIds = localChats.map((chat) => chat.chatId).toSet();
-        final remoteChatIds = remoteChats.map((chat) => chat.chatId).toSet();
-
-        final newChats =
-            remoteChats.where((chat) => !localChatIds.contains(chat.chatId));
-        final updatedChats =
-            remoteChats.where((chat) => localChatIds.contains(chat.chatId));
-
-        // حفظ المحادثات الجديدة
-        await Future.wait(newChats.map(
-            (chat) => _localDataSource.saveChat(ChatModel.fromEntity(chat))));
-
-        // تحديث المحادثات الموجودة
-        for (final chat in updatedChats) {
-          await _localDataSource.updateLastMessage(
-              chat.chatId, chat.lastMessage!);
-        }
-
-        yield Right(remoteChats);
-      }
-    } catch (e, stackTrace) {
-      log("Error: $e", stackTrace: stackTrace);
-      yield Left(ServerFailure(e.toString()));
     }
   }
 }

@@ -11,7 +11,8 @@ abstract class ChatService {
   });
 
   Future<List<AuthUserModel>> loadAvailableUsers({
-    required String path,
+    required String usersCollectionPath,
+    required String chatsCollectionPath,
     required String currentUserId,
   });
 

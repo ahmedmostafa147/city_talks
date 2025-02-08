@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/services/firebase_auth_service.dart';
 import '../../../../../injection_container.dart';
 import '../../../domain/repo/comunity_repo.dart';
-import '../../chat/cubit/chats_cubit.dart';
+import '../../chat/cubit/chat_cubit.dart';
 import '../cubit/users_availables_cubit.dart';
 
 class AllUserAvailableView extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../auth/domain/entites/auth_user_entites.dart';
+import '../../data/model/chat_with_other_user.dart';
 import '../entities/chat_entity.dart';
 import '../entities/message_entity.dart';
 
@@ -16,8 +17,7 @@ abstract class IChatRepository {
     required String currentUserId,
   });
 
-  /// Streams the list of chats for a specific user.
-  Stream<Either<Failure, List<ChatEntity>>> streamChatUsers({
+  Future<Either<Failure, List<ChatWithOtherUser>>> getChatsWithOtherUsers({
     required String uid,
   });
 }
