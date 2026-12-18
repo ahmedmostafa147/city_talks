@@ -1,16 +1,22 @@
-# city_talks
+# 💬 City Talks
 
-A new Flutter project.
+> A city community and AI chat app: talk with people in your city and ask an AI guide about places.
 
-## Getting Started
+## Features
+- Sign in with email, Google, Apple or Facebook
+- Real-time chat with images, files, emoji and voice notes
+- AI chat powered by Gemini
+- Arabic and English (easy_localization)
+- Offline cache with Hive and push notifications
 
-This project is a starting point for a Flutter application.
+## Tech
+Flutter · BLoC/Cubit · Firebase (Auth, Firestore, Storage, FCM, Remote Config) · Gemini · Hive · get_it · dartz
 
-A few resources to get you started if this is your first Flutter project:
+## Run it
+```bash
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+Built by [Ahmed Mostafa](https://github.com/ahmedmostafa147)
